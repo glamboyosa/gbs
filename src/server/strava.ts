@@ -1,6 +1,6 @@
 import { Redis } from "@upstash/redis";
-import type { StravaActivityStats, StravaSummary, StravaToken } from "@/types";
-import { summarizeStravaStats } from "@/utils/strava";
+import type { StravaSummary, StravaToken } from "@/types";
+import { summarizeStravaActivities } from "@/utils/strava";
 
 const redis = new Redis({
   url: import.meta.env.UPSTASH_REDIS_REST_URL,
@@ -9,8 +9,8 @@ const redis = new Redis({
 
 const tokenKey = "strava_token";
 const tokenRefreshLockKey = "strava_token_refresh_lock";
-const summaryKey = "strava_summary_v2";
-const athleteId = "198718162";
+const summaryKey = "strava_summary_v3";
+export const stravaAthleteId = "198718162";
 
 /**
  * Creates the stored token from the initial credentials in the environment.
@@ -47,6 +47,7 @@ const refreshStravaToken = async (token: StravaToken): Promise<StravaToken> => {
     access_token: refreshed.access_token,
     refresh_token: refreshed.refresh_token,
     expires_at: refreshed.expires_at,
+    scope: token.scope,
   };
   await redis.set(tokenKey, nextToken);
   return nextToken;
@@ -87,37 +88,55 @@ const getStravaToken = async (): Promise<StravaToken | null> => {
   return storedToken.expires_at <= refreshThreshold ? refreshStravaTokenOnce(storedToken) : storedToken;
 };
 
-/**
- * Requests Strava activity totals with the specified access token.
- *
- * @param {string} athleteId - Public Strava athlete ID.
- * @param {string} accessToken - Current Strava access token.
- * @returns {Promise<Response>} Strava API response.
- */
-const fetchStravaStats = async (athleteId: string, accessToken: string): Promise<Response> => {
-  return fetch(`https://www.strava.com/api/v3/athletes/${athleteId}/stats`, {
+const fetchStravaActivities = async (
+  after: number,
+  page: number,
+  accessToken: string,
+): Promise<Response> => {
+  const query = new URLSearchParams({ after: String(after), page: String(page), per_page: "100" });
+  return fetch(`https://www.strava.com/api/v3/athlete/activities?${query}`, {
     headers: { Authorization: `Bearer ${accessToken}` },
+    signal: AbortSignal.timeout(15_000),
   });
 };
 
-/**
- * Gets cached public Strava totals or refreshes them from the API.
- *
- * @returns {Promise<StravaSummary | null>} Four-week totals or null before setup.
- */
+/** Caches four-week run, ride and swim totals, including authorized non-public activities. */
 export const getStravaSummary = async (): Promise<StravaSummary | null> => {
   const cached = await redis.get<StravaSummary>(summaryKey);
   if (cached && typeof cached.athleteId === "string") return cached;
-  const token = await getStravaToken();
+  let token = await getStravaToken();
   if (!token) return null;
-  let response = await fetchStravaStats(athleteId, token.access_token);
-  if (response.status === 401) {
-    const refreshedToken = await refreshStravaTokenOnce(token, true);
-    response = await fetchStravaStats(athleteId, refreshedToken.access_token);
+  if (!token.scope?.includes("activity:read_all"))
+    throw new Error("Reconnect Strava and grant activity access to update totals");
+  const after = Math.floor(Date.now() / 1000) - 28 * 86_400;
+  const activities: unknown[] = [];
+  for (let page = 1; ; page += 1) {
+    let response = await fetchStravaActivities(after, page, token.access_token);
+    if (response.status === 401) {
+      const fault: unknown = await response.json();
+      const missingPermission =
+        typeof fault === "object" &&
+        fault !== null &&
+        "errors" in fault &&
+        Array.isArray(fault.errors) &&
+        fault.errors.some(
+          (error) =>
+            typeof error === "object" &&
+            error !== null &&
+            error.field === "activity:read_permission",
+        );
+      if (missingPermission)
+        throw new Error("Reconnect Strava and grant activity access to update totals");
+      token = await refreshStravaTokenOnce(token, true);
+      response = await fetchStravaActivities(after, page, token.access_token);
+    }
+    if (!response.ok) throw new Error(`Strava activity request failed with ${response.status}`);
+    const batch: unknown = await response.json();
+    if (!Array.isArray(batch)) throw new Error("Invalid Strava activity response");
+    activities.push(...batch);
+    if (batch.length < 100) break;
   }
-  if (!response.ok) throw new Error(`Strava stats request failed with ${response.status}`);
-  const stats: StravaActivityStats = await response.json();
-  const summary = summarizeStravaStats(stats, athleteId);
+  const summary = summarizeStravaActivities(activities, stravaAthleteId);
   await redis.set(summaryKey, summary, { ex: 900 });
   return summary;
 };

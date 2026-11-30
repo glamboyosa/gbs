@@ -21,8 +21,8 @@ export const GET: APIRoute = async ({ request, cookies, redirect }) => {
     client_id: import.meta.env.STRAVA_CLIENT_ID,
     redirect_uri: new URL("/strava/callback", request.url).toString(),
     response_type: "code",
-    approval_prompt: "auto",
-    scope: "read",
+    approval_prompt: "force",
+    scope: "read,activity:read_all",
     state,
   }).toString();
   return redirect(authorizeUrl.toString());

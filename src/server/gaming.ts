@@ -15,7 +15,8 @@ type LibraryCache = { fetchedAt: number; games: GamingGame[] };
 const getProviderLibrary = async (source: "playstation" | "nintendo"): Promise<GamingGame[]> => {
   const key = `gaming_${source}_v2`;
   const cached = await redis.get<LibraryCache>(key);
-  if (cached && Date.now() - cached.fetchedAt < 21_600_000) return cached.games;
+  const maxAge = source === "nintendo" ? 900_000 : 21_600_000;
+  if (cached && Date.now() - cached.fetchedAt < maxAge) return cached.games;
   try {
     let games: GamingGame[];
     if (source === "playstation") games = parsePlayStationLibrary(await fetchPlayStationLibrary());

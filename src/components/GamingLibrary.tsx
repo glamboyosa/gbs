@@ -1,6 +1,7 @@
 import { useRef, useState, type MouseEvent } from "react";
 import type { GamingGame } from "@/types";
 import { searchGames } from "@/lib/gaming-search";
+import { getRecentGamingActivity } from "@/lib/gaming-activity";
 import "@/styles/gaming.css";
 
 const hours = (seconds: number | null) =>
@@ -44,6 +45,7 @@ export const GamingLibrary = ({ games }: { games: GamingGame[] }) => {
   const [recommendation, setRecommendation] = useState<GamingGame | null>(null);
   const spray = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const recent = getRecentGamingActivity(games);
   const matches = searchGames(games, query).filter(
     (game) => filter === "all" || game.source === filter,
   );
@@ -116,7 +118,7 @@ export const GamingLibrary = ({ games }: { games: GamingGame[] }) => {
       </div>
       <div className="gaming-recent">
         {["PS5", "Switch 2"].map((platform) => {
-          const game = games.find((game) => game.platform === platform && game.lastPlayedAt);
+          const game = platform === "PS5" ? recent.ps5 : recent.nintendo;
           return (
             <section key={platform} className="recent-game">
               <p className="eyebrow">LAST PLAYED ON {platform.toUpperCase()}</p>

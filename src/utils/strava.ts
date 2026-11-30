@@ -1,32 +1,46 @@
-import type { StravaActivityStats, StravaActivityTotal, StravaSummary } from "@/types";
+import type { StravaSummary } from "@/types";
 
-const emptyTotal: StravaActivityTotal = {
-  count: 0,
-  distance: 0,
-  moving_time: 0,
-  elevation_gain: 0,
-};
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
 
-/**
- * Combines Strava's recent run, ride and swim totals.
- *
- * @param {StravaActivityStats} stats - Four-week activity totals from Strava.
- * @param {string} athleteId - Configured Strava athlete ID.
- * @returns {StravaSummary} Combined public activity totals.
- */
-export const summarizeStravaStats = (stats: StravaActivityStats, athleteId: string): StravaSummary => {
-  const totals = [stats.recent_run_totals, stats.recent_ride_totals, stats.recent_swim_totals].map((total) => total ?? emptyTotal);
-
-  return totals.reduce(
-    (summary, total) => ({
-      athleteId: summary.athleteId,
-      activityCount: summary.activityCount + total.count,
-      distanceKilometers: summary.distanceKilometers + total.distance / 1000,
-      movingTimeSeconds: summary.movingTimeSeconds + total.moving_time,
-      elevationMeters: summary.elevationMeters + total.elevation_gain,
-    }),
-    { athleteId, activityCount: 0, distanceKilometers: 0, movingTimeSeconds: 0, elevationMeters: 0 },
-  );
+/** Includes authorized non-public runs, which Strava's aggregate stats endpoint omits. */
+export const summarizeStravaActivities = (
+  activities: unknown[],
+  athleteId: string,
+): StravaSummary => {
+  const summary: StravaSummary = {
+    athleteId,
+    activityCount: 0,
+    distanceKilometers: 0,
+    movingTimeSeconds: 0,
+    elevationMeters: 0,
+  };
+  for (const activity of activities) {
+    if (!isRecord(activity) || typeof activity.type !== "string")
+      throw new Error("Invalid Strava activity");
+    if (!["Run", "VirtualRun", "Ride", "VirtualRide", "Swim"].includes(activity.type)) continue;
+    if (
+      !isRecord(activity.athlete) ||
+      typeof activity.athlete.id !== "number" ||
+      activity.athlete.id.toString() !== athleteId
+    )
+      throw new Error("Strava activity belongs to a different athlete");
+    const { distance, moving_time, total_elevation_gain } = activity;
+    if (
+      typeof distance !== "number" ||
+      typeof moving_time !== "number" ||
+      typeof total_elevation_gain !== "number" ||
+      ![distance, moving_time, total_elevation_gain].every(
+        (value) => Number.isFinite(value) && value >= 0,
+      )
+    )
+      throw new Error("Invalid Strava activity totals");
+    summary.activityCount += 1;
+    summary.distanceKilometers += distance / 1000;
+    summary.movingTimeSeconds += moving_time;
+    summary.elevationMeters += total_elevation_gain;
+  }
+  return summary;
 };
 
 /**

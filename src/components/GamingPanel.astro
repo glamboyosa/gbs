@@ -1,0 +1,15 @@
+---
+import type { GamingGame } from "@/types";
+import "@/styles/gaming.css";
+interface Props { games: GamingGame[] }
+const { games } = Astro.props;
+const ps5 = games.find((game) => game.platform === "PS5" && game.lastPlayedAt);
+const switch2 = games.find((game) => game.platform === "Switch 2" && game.lastPlayedAt);
+---
+<a href="/gaming" class="panel home-gaming">
+  <div class="panel-label">GAMING</div>
+  <div class="gaming-mini-covers" aria-hidden="true">{games.flatMap((game) => game.imageUrl ? [game.imageUrl] : []).slice(0, 6).map((imageUrl) => <img src={imageUrl} alt="" width="66" height="80" loading="lazy" />)}</div>
+  {ps5 && <p>Last played on PS5: {ps5.title}</p>}
+  {switch2 && <p>Last played on Switch 2: {switch2.title}</p>}
+  <span>Browse my games</span>
+</a>

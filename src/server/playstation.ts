@@ -4,6 +4,7 @@ import {
   exchangeNpssoForAccessCode,
   exchangeRefreshTokenForAuthTokens,
   getRecentlyPlayedGames,
+  getUserPlayedGames,
   type AuthTokensResponse,
 } from "psn-api";
 
@@ -138,5 +139,19 @@ export const getPlayStationSummary = async (): Promise<PlayStationSummary | null
   } catch (error) {
     if (cached?.game) return cached.game;
     throw error;
+  }
+};
+
+/** Reads every page of the played library with the existing renewable connection. */
+export const fetchPlayStationLibrary = async (): Promise<unknown[]> => {
+  const token = await getPlayStationToken();
+  if (!token) throw new Error("PlayStation is not connected");
+  const titles: unknown[] = [];
+  let offset = 0;
+  while (true) {
+    const page = await getUserPlayedGames({ accessToken: token.accessToken }, "me", { limit: 200, offset });
+    titles.push(...page.titles);
+    if (!page.titles.length || titles.length >= page.totalItemCount) return titles;
+    offset += page.titles.length;
   }
 };

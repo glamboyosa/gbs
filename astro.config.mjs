@@ -12,6 +12,7 @@ export default defineConfig({
       assetsInlineLimit: (filePath) => (filePath.endsWith('.woff2') ? false : undefined),
     },
   },
+  image: { domains: ['image.api.playstation.com', 'atum-img-lp1.cdn.nintendo.net', 'assets.nintendo.com'] },
   output: 'server',
   adapter: vercel({
     webAnalytics: true,

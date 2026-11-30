@@ -9,8 +9,8 @@ import BookCover from "@/components/BookCover.astro";
 import Layout from "@/layouts/Layout.astro";
 import reading from "@/data/reading.json";
 import { getLetterboxdSummary, type LetterboxdSummary } from "@/server/letterboxd";
-import { getPlayStationSummary } from "@/server/playstation";
-import type { PlayStationSummary } from "@/types";
+import { getGamingLibrary } from "@/server/gaming";
+import GamingPanel from "@/components/GamingPanel.astro";
 import { getHomepageUpdate, getProjectUpdates } from "@/server/project-updates";
 import "@/styles/global.css";
 
@@ -22,16 +22,12 @@ const inRotation = reading.inRotation
   .filter((id) => id !== reading.currentlyReading)
   .flatMap((id) => reading.books.filter((book) => book.id === id));
 let letterboxdSummary: LetterboxdSummary = { yearCount: 125, latestFilm: null };
-let playStationSummary: PlayStationSummary | null = null;
+const gamingLibrary = await getGamingLibrary();
+
 try {
   letterboxdSummary = await getLetterboxdSummary();
 } catch (error) {
   console.error("Failed to load Letterboxd summary", error);
-}
-try {
-  playStationSummary = await getPlayStationSummary();
-} catch (error) {
-  console.error("Failed to load PlayStation summary", error);
 }
 ---
 
@@ -76,6 +72,8 @@ try {
           <a class="button button-quiet pressable" href="https://github.com/glamboyosa" target="_blank" rel="noopener noreferrer">GitHub <span>↗</span></a>
         </div>
       </section>
+
+      <GamingPanel games={gamingLibrary} />
 
       <StravaStats />
 
@@ -195,13 +193,6 @@ try {
             <span class="latest-film"><a href={letterboxdSummary.latestFilm.url} target="_blank" rel="noopener noreferrer">Last watched: {letterboxdSummary.latestFilm.title}{letterboxdSummary.latestFilm.filmYear ? ` (${letterboxdSummary.latestFilm.filmYear})` : ""} ↗</a>
             <FilmRating rating={letterboxdSummary.latestFilm.rating} /></span>
           </>
-        )}
-        {playStationSummary && (
-          <span class="playstation-activity">
-            <a href="https://profile.playstation.com/glamboyosa" target="_blank" rel="noopener noreferrer">
-              Last played on PlayStation: {playStationSummary.title}{playStationSummary.platform ? ` on ${playStationSummary.platform}` : ""} ↗
-            </a>
-          </span>
         )}
       </span>
       <span>GMT+1 · probably online</span>

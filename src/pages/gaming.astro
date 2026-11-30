@@ -1,0 +1,15 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import SiteHeader from "@/components/SiteHeader.astro";
+import { GamingLibrary } from "@/components/GamingLibrary";
+import { getGamingLibrary } from "@/server/gaming";
+import "@/styles/global.css";
+const games = await getGamingLibrary();
+---
+<Layout preloadFonts={["inter", "rubik-marker-hatch"]} title="Gaming | Osa" description="What Osa plays on PlayStation and Nintendo. Recent games, the collection, and a little indecision.">
+  <div class="page-shell neutral-shell">
+    <SiteHeader current="gaming" />
+    <main class="gaming-page"><GamingLibrary client:load games={games} /></main>
+    <footer class="site-footer"><a href="/">Back home</a><span>PlayStation + Nintendo</span></footer>
+  </div>
+</Layout>

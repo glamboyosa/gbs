@@ -86,3 +86,14 @@ export type PlayStationSummary = {
   lastPlayedAt: string;
   platform: "PS4" | "PS5" | null;
 };
+
+export type GamingGame = {
+  id: string;
+  title: string;
+  platform: "PS5" | "PS4" | "Switch 2" | "Switch" | "Nintendo";
+  source: "playstation" | "nintendo";
+  played: boolean;
+  imageUrl: string | null;
+  lastPlayedAt: string | null;
+  playedSeconds: number | null;
+};

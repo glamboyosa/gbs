@@ -4,8 +4,9 @@
   "version": "0.0.1",
   "scripts": {
     "dev": "astro dev",
+    "connect:nintendo": "node --env-file=.env --experimental-strip-types scripts/connect-nintendo.mjs",
     "start": "astro dev",
-    "test": "node --test --experimental-strip-types src/server/*.test.ts src/components/chess/*.test.ts",
+    "test": "node --test --experimental-strip-types src/server/*.test.ts src/lib/*.test.ts src/components/chess/*.test.ts",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro"

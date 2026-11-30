@@ -74,7 +74,7 @@ export const GamingLibrary = ({ games }: { games: GamingGame[] }) => {
     const distance = Math.min(innerWidth * 0.65, 600);
     for (let index = 0; index < 60; index += 1) {
       const cover = document.createElement("img");
-      cover.src = artwork[index % artwork.length];
+      cover.src = artwork[Math.floor(Math.random() * artwork.length)];
       cover.alt = "";
       cover.style.left = `${bounds.left + bounds.width / 2}px`;
       cover.style.top = `${bounds.top + bounds.height / 2}px`;

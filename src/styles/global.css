@@ -81,20 +81,29 @@ p, li { text-wrap: pretty; }
 .button-quiet { background: rgba(255, 255, 255, 0.09); color: white; }
 
 .role-panel { grid-column: span 5; display: flex; flex-direction: column; justify-content: space-between; min-height: 420px; padding: 26px; background: var(--purple-soft); }
-.strava-panel { background: #fff3ec; }
-.strava-panel .panel-label a { min-height: 40px; display: inline-flex; align-items: center; }
-.strava-mark-link { display: grid; width: 190px; min-height: 150px; margin: 0 auto; cursor: pointer; place-items: center; }
-.strava-mark { position: relative; display: flex; justify-content: center; width: 126px; height: 122px; color: #fc4c02; pointer-events: none; transition: transform 240ms cubic-bezier(0.2, 0, 0, 1); }
-.strava-mark span { position: absolute; font-size: 96px; line-height: 1; transform: scaleX(0.72); }
-.strava-mark span:first-child { left: 5px; top: 0; }
-.strava-mark span:last-child { right: 5px; bottom: -5px; font-size: 72px; rotate: 180deg; }
-.strava-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 0; overflow: hidden; border-radius: 15px; background: rgba(252, 76, 2, 0.13); }
-.strava-stats div { min-width: 0; padding: 15px; background: rgba(255, 255, 255, 0.72); }
+.training-panel { gap: 22px; background: var(--card); }
+.training-panel .panel-label a { min-height: 44px; display: inline-flex; align-items: center; }
+.training-session .eyebrow { color: var(--muted); font-size: 10px; }
+.training-session h2 { margin: 10px 0 14px; font-size: clamp(24px, 3vw, 36px); line-height: 1.1; letter-spacing: -0.045em; overflow-wrap: anywhere; }
+.training-volume { display: flex; flex-wrap: wrap; align-items: baseline; gap: 16px; margin: 0; font-variant-numeric: tabular-nums; }
+.training-volume strong { font-size: 36px; letter-spacing: -0.06em; font-weight: 600; }
+.training-volume small { font-size: 15px; letter-spacing: 0; }
+.training-volume > span { color: var(--muted); font-size: 13px; }
+.training-week ul { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 0; margin: 0; list-style: none; }
+.training-week li { display: grid; justify-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid color-mix(in srgb, var(--muted) 22%, transparent); font-size: 10px; color: var(--muted); }
+.training-marks { display: flex; gap: 4px; }
+.strength-mark, .run-mark { display: inline-block; width: 8px; height: 8px; border: 1px solid var(--muted); opacity: 0.3; }
+.run-mark { border-radius: 50%; }
+.strength-mark.recorded { background: #e85d20; border-color: #e85d20; opacity: 1; }
+.run-mark.recorded { background: #258568; border-color: #258568; opacity: 1; }
+.training-legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 6px 0 0; font-size: 10px; color: var(--muted); }
+.training-legend > span { display: inline-flex; gap: 5px; align-items: center; }
+.training-legend time { margin-left: auto; }
+.training-running { border-top: 1px solid color-mix(in srgb, var(--muted) 22%, transparent); }
+.strava-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 4px 0 0; }
 .strava-stats dt { margin-bottom: 5px; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-.strava-stats dd { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: clamp(20px, 3vw, 29px); font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: -0.06em; white-space: nowrap; }
-.strava-stats dd small { font-size: 0.48em; letter-spacing: 0; }
-.strava-empty { display: grid; flex: 1; place-content: center; text-align: center; }
-.strava-empty p { margin: 15px 0 0; color: var(--muted); font-size: 12px; }
+.strava-stats dd { margin: 0; font-size: 26px; font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: -0.04em; }
+.strava-stats dd small { font-size: 13px; letter-spacing: 0; }
 .muted { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
 
 .listening-panel { grid-column: span 5; min-height: 284px; padding: 26px; background: #e4f0ff; }
@@ -404,9 +413,6 @@ body:has(.neutral-shell) { background: var(--paper); }
 .neutral-shell .live-dot { background: var(--purple); box-shadow: 0 0 0 4px rgba(109, 74, 255, 0.12); }
 .neutral-shell .button-primary { background: #7752ed; color: white; }
 .neutral-shell .button-quiet { color: var(--ink); background: var(--paper-deep); }
-.neutral-shell .strava-panel { background: var(--card); }
-html[data-theme="dark"] .neutral-shell .strava-stats { background: rgba(252, 76, 2, 0.24); }
-html[data-theme="dark"] .neutral-shell .strava-stats div { background: #202024; }
 .neutral-shell .writing-glyph { color: var(--purple); opacity: 0.2; }
 .neutral-shell .writing-links a, .neutral-shell .project-list a { border-color: var(--divider); }
 .neutral-shell .writing-links small { color: var(--muted); }
@@ -516,7 +522,6 @@ html[data-theme="dark"] .neutral-shell .strava-stats div { background: #202024; 
   a.panel:hover { translate: 0 -3px; box-shadow: var(--shadow-border-hover); }
   .button-primary:hover { background: var(--acid); }
   .button-quiet:hover { background: rgba(255, 255, 255, 0.15); }
-  .strava-mark-link:hover .strava-mark { transform: translateY(-5px) rotate(-3deg); }
   .rotation-panel:hover .rotation-stage img:nth-child(1) { translate: -7px -5px; rotate: -11deg; }
   .rotation-panel:hover .rotation-stage img:nth-child(2) { translate: 7px -7px; rotate: 11deg; }
   .rotation-panel:hover .rotation-stage img:nth-child(3) { translate: 0 -10px; }

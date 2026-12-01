@@ -157,3 +157,12 @@ export const saveTitanBackup = async (backup: TitanBackup, baseRevision: unknown
   const revision = await store.eval(nextRevisionScript, [backupKey, revisionKey], [baseRevision, JSON.stringify(backup)]);
   return revision === -1 ? { status: "stale" } : { status: "saved", revision: revision as number };
 };
+
+/** Reads only the public summary; the phone backup stays private. */
+export const readTitanSummary = async (store: Store | null = configuredStore()): Promise<TitanSummary | null> => {
+  if (!store) return null;
+  const [summary] = await store.mget<[unknown]>(summaryKey);
+  const parsed = parseTitanSummary(summary);
+  if (parsed) new Intl.DateTimeFormat("en-GB", { timeZone: parsed.timeZone });
+  return parsed;
+};

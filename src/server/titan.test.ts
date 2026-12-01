@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { parseTitanBackup, parseTitanSummary, saveTitanBackup, saveTitanSummary, type TitanSummary } from "./titan.ts";
+import { parseTitanBackup, parseTitanSummary, readTitanSummary, saveTitanBackup, saveTitanSummary, type TitanSummary } from "./titan.ts";
 
 const summary = (overrides: Partial<TitanSummary> = {}): TitanSummary => ({
   version: 1,
@@ -82,4 +82,24 @@ test("saves a backup only on top of the revision the phone merged", async () => 
   assert.deepEqual(await saveTitanBackup(backup, 0, store as never), { status: "stale" });
   assert.deepEqual(await saveTitanBackup(backup, 1, store as never), { status: "saved", revision: 2 });
   assert.deepEqual(await saveTitanBackup(backup, "1", store as never), { status: "invalid" });
+});
+
+test("reads only the public Titan summary and handles missing or invalid data", async () => {
+  const keys: string[][] = [];
+  let value: unknown = summary();
+  const store = {
+    mget: async (...requested: string[]) => {
+      keys.push(requested);
+      return [value];
+    },
+  };
+  assert.deepEqual(await readTitanSummary(store as never), summary());
+  assert.deepEqual(keys, [["titan_summary_v1"]]);
+  value = null;
+  assert.equal(await readTitanSummary(store as never), null);
+  value = { version: 99 };
+  assert.equal(await readTitanSummary(store as never), null);
+  assert.equal(await readTitanSummary(null), null);
+  value = summary({ timeZone: "invalid-zone" });
+  await assert.rejects(readTitanSummary(store as never), RangeError);
 });

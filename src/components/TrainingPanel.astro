@@ -1,0 +1,66 @@
+---
+import { getStravaSummary } from "@/server/strava";
+import { readTitanSummary } from "@/server/titan";
+import { formatMovingTime } from "@/utils/strava";
+
+let summary = null;
+try {
+  summary = await getStravaSummary();
+} catch (error) {
+  console.error("Failed to load Strava summary", error);
+  summary = null;
+}
+const stravaHref = summary ? `https://www.strava.com/athletes/${summary.athleteId}` : "https://www.strava.com/dashboard";
+let titan = null;
+try {
+  titan = await readTitanSummary();
+} catch (error) {
+  console.error("Failed to load Titan summary", error);
+}
+const session = titan?.latestSession;
+const dateLabel = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+// Use Titan's calendar date so training days agree with the phone around midnight.
+const todayParts = new Intl.DateTimeFormat("en-CA", { timeZone: titan?.timeZone ?? "UTC", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+const part = (type: string) => todayParts.find((item) => item.type === type)?.value;
+const today = new Date(`${part("year")}-${part("month")}-${part("day")}T12:00:00Z`);
+const days = Array.from({ length: 7 }, (_, index) => {
+  const date = new Date(today);
+  date.setUTCDate(date.getUTCDate() - 6 + index);
+  const key = date.toISOString().slice(0, 10);
+  const activity = titan?.days.find((day) => day.date === key);
+  return { date: key, label: date.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" }), strength: activity?.strength ?? false, run: activity?.run ?? false };
+});
+---
+
+<section class="panel role-panel training-panel stagger-item" aria-label="Training">
+  <div class="panel-label"><span>TRAINING</span><a href="/titan">TITAN ↗</a></div>
+  {session ? (
+    <div class="training-session">
+      <p class="eyebrow">LAST LIFT · <time datetime={session.date}>{dateLabel(session.date)}</time></p>
+      <h2>{session.name}</h2>
+      <p class="training-volume"><strong>{session.volumeKg.toLocaleString("en-GB", { maximumFractionDigits: 0 })}<small> kg</small></strong><span>{session.sets} sets</span></p>
+    </div>
+  ) : <p class="muted training-session">No lifting sessions shared yet.</p>}
+  {titan && (
+    <div class="training-week">
+      <ul aria-label="Last seven days of training">
+        {days.map((day) => (
+          <li aria-label={`${dateLabel(day.date)}: ${day.strength ? "strength recorded" : "no strength recorded"}, ${day.run ? "run recorded" : "no run recorded"}`}>
+            <span aria-hidden="true">{day.label}</span>
+            <span class="training-marks" aria-hidden="true"><i class:list={["strength-mark", { recorded: day.strength }]} /><i class:list={["run-mark", { recorded: day.run }]} /></span>
+          </li>
+        ))}
+      </ul>
+      <p class="training-legend"><span><i class="strength-mark recorded" /> Lift</span><span><i class="run-mark recorded" /> Run</span><time datetime={titan.generatedAt}>Synced {new Date(titan.generatedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: titan.timeZone })}</time></p>
+    </div>
+  )}
+  <div class="training-running">
+    <div class="panel-label"><a href={stravaHref} target="_blank" rel="noopener noreferrer">STRAVA ↗</a><span>LAST 4 WEEKS</span></div>
+    {summary ? (
+      <dl class="strava-stats">
+        <div><dt>Distance</dt><dd>{summary.distanceKilometers.toFixed(1)}<small> km</small></dd></div>
+        <div><dt>Moving</dt><dd>{formatMovingTime(summary.movingTimeSeconds)}</dd></div>
+      </dl>
+    ) : <p class="muted">Activity stats are unavailable right now.</p>}
+  </div>
+</section>

@@ -4,7 +4,7 @@ import FilmRating from "@/components/FilmRating.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
 import RotationCarousel from "@/components/RotationCarousel.astro";
 import ProjectFolder from "@/components/ProjectFolder.astro";
-import StravaStats from "@/components/StravaStats.astro";
+import TrainingPanel from "@/components/TrainingPanel.astro";
 import BookCover from "@/components/BookCover.astro";
 import Layout from "@/layouts/Layout.astro";
 import reading from "@/data/reading.json";
@@ -75,7 +75,7 @@ try {
 
       <GamingPanel games={gamingLibrary} />
 
-      <StravaStats />
+      <TrainingPanel />
 
       <section class="panel listening-panel stagger-item">
         <div class="panel-label"><span>LISTENING</span><span class="signal" aria-hidden="true">🎵</span></div>

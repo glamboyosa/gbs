@@ -237,3 +237,27 @@ test("does not cache another athlete's authorized activities as the configured p
   await assert.rejects(getStravaSummary(), /different athlete/);
   assert.ok(!values.has("strava_summary_v3"));
 });
+
+test("Strava OAuth uses the configured public site when the adapter request host is localhost", async () => {
+  const previous = process.env.STRAVA_SETUP_TOKEN;
+  process.env.STRAVA_SETUP_TOKEN = "test-setup";
+  try {
+    const { GET } = await import("../pages/api/strava/connect.ts");
+    const response = await Reflect.apply(GET, undefined, [
+      {
+        request: new Request("https://localhost/api/strava/connect?token=test-setup"),
+        site: new URL("https://site.example.com"),
+        cookies: { set: () => {} },
+        redirect: (url: string) => new Response(null, { status: 302, headers: { Location: url } }),
+      },
+    ]);
+    const authorization = new URL(response.headers.get("location"));
+    assert.equal(
+      authorization.searchParams.get("redirect_uri"),
+      "https://site.example.com/strava/callback",
+    );
+  } finally {
+    if (previous === undefined) delete process.env.STRAVA_SETUP_TOKEN;
+    else process.env.STRAVA_SETUP_TOKEN = previous;
+  }
+});

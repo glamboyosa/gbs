@@ -15,7 +15,7 @@ const summary = (overrides: Partial<TitanSummary> = {}): TitanSummary => ({
     volumeKg: 4280,
     completedAt: "2026-11-30T19:42:10.000Z",
   },
-  days: [{ date: "2026-11-30", strength: true, run: false }],
+  days: [{ date: "2026-11-30", strength: true, run: false, walk: true, steps: 10432 }],
   ...overrides,
 });
 
@@ -46,6 +46,11 @@ test("accepts a well-formed summary and drops unknown fields", () => {
   assert.deepEqual(parsed, summary());
 });
 
+test("reads a day from an older Titan build without walks or steps", () => {
+  const parsed = parseTitanSummary({ ...summary(), days: [{ date: "2026-11-30", strength: true, run: false }] });
+  assert.deepEqual(parsed?.days, [{ date: "2026-11-30", strength: true, run: false, walk: false, steps: null }]);
+});
+
 test("accepts a summary with no lifting session yet", () => {
   assert.deepEqual(parseTitanSummary(summary({ latestSession: null })), summary({ latestSession: null }));
 });
@@ -55,6 +60,7 @@ test("rejects malformed summaries", () => {
   assert.equal(parseTitanSummary({ ...summary(), version: 2 }), null);
   assert.equal(parseTitanSummary({ ...summary(), generatedAt: "yesterday" }), null);
   assert.equal(parseTitanSummary({ ...summary(), days: [{ date: "2026-11-30", strength: "yes", run: false }] }), null);
+  assert.equal(parseTitanSummary({ ...summary(), days: [{ date: "2026-11-30", strength: true, run: false, steps: -5 }] }), null);
   assert.equal(parseTitanSummary({ ...summary(), latestSession: { ...summary().latestSession, sets: 0 } }), null);
   assert.equal(parseTitanSummary({ ...summary(), latestSession: { ...summary().latestSession, volumeKg: -1 } }), null);
   assert.equal(parseTitanSummary({ ...summary(), days: Array.from({ length: 32 }, () => ({ date: "2026-11-30", strength: true, run: true })) }), null);

@@ -15,7 +15,7 @@ export type TitanSummary = {
     volumeKg: number;
     completedAt: string;
   } | null;
-  days: { date: string; strength: boolean; run: boolean }[];
+  days: { date: string; strength: boolean; run: boolean; walk: boolean; steps: number | null }[];
 };
 
 /** Titan's full history as one phone exported it, shared so every phone ends up with the same data. */
@@ -65,7 +65,11 @@ export const parseTitanSummary = (body: unknown): TitanSummary | null => {
   for (const day of days) {
     if (!isRecord(day) || typeof day.date !== "string" || !localDate.test(day.date)) return null;
     if (typeof day.strength !== "boolean" || typeof day.run !== "boolean") return null;
-    parsedDays.push({ date: day.date, strength: day.strength, run: day.run });
+    // Walks and steps came later; phones on an older Titan build leave them out.
+    const walk = day.walk ?? false;
+    const steps = day.steps ?? null;
+    if (typeof walk !== "boolean" || (steps !== null && !isCount(steps))) return null;
+    parsedDays.push({ date: day.date, strength: day.strength, run: day.run, walk, steps });
   }
 
   if (latestSession === null) return { version: 1, generatedAt, timeZone, latestSession: null, days: parsedDays };

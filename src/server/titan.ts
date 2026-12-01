@@ -18,14 +18,20 @@ export type TitanSummary = {
   days: { date: string; strength: boolean; run: boolean; walk: boolean; steps: number | null }[];
 };
 
-/** Titan's full history as one phone exported it, shared so every phone ends up with the same data. */
-export type TitanBackup = { app: "titan"; schemaVersion: number; exportedAt: string; tables: Record<string, Record<string, string | number | null>[]> };
+type Cell = string | number | null;
+
+/**
+ * Titan's full history as one phone exported it, shared so every phone ends up with the same data.
+ * Each table lists its column names once and its rows as plain arrays, which keeps years of synced
+ * activities well under the size cap.
+ */
+export type TitanBackup = { app: "titan"; schemaVersion: number; exportedAt: string; tables: Record<string, { columns: string[]; rows: Cell[][] }> };
 
 export type SyncWriteResult = { status: "saved"; revision: number } | { status: "stale" } | { status: "invalid" | "unconfigured" };
 
 const summaryKey = "titan_summary_v1";
-const backupKey = "titan_sync_backup_v1";
-const revisionKey = "titan_sync_revision_v1";
+const backupKey = "titan_sync_backup_v2";
+const revisionKey = "titan_sync_revision_v2";
 const maxDays = 31;
 // Upstash's free plan caps a request at 1 MB. The backup travels inside one as an escaped string,
 // which grows it, so this leaves room.
@@ -97,11 +103,13 @@ export const parseTitanSummary = (body: unknown): TitanSummary | null => {
 export const parseTitanBackup = (body: unknown, bytes: number): TitanBackup | null => {
   if (bytes > maxBackupBytes || !isRecord(body) || body.app !== "titan") return null;
   if (!isCount(body.schemaVersion) || typeof body.exportedAt !== "string" || !isRecord(body.tables)) return null;
-  for (const rows of Object.values(body.tables)) {
-    if (!Array.isArray(rows)) return null;
+  for (const table of Object.values(body.tables)) {
+    if (!isRecord(table) || !Array.isArray(table.columns) || !Array.isArray(table.rows)) return null;
+    const { columns, rows } = table;
+    if (!columns.every((column) => isShortText(column, 64)) || new Set(columns).size !== columns.length) return null;
     for (const row of rows) {
-      if (!isRecord(row)) return null;
-      if (!Object.values(row).every((cell) => cell === null || typeof cell === "string" || typeof cell === "number")) return null;
+      if (!Array.isArray(row) || row.length !== columns.length) return null;
+      if (!row.every((cell) => cell === null || typeof cell === "string" || typeof cell === "number")) return null;
     }
   }
   return body as TitanBackup;

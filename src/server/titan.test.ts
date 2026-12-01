@@ -74,10 +74,18 @@ test("keeps the newer summary when an older upload arrives late", async () => {
 });
 
 test("accepts a backup's outer shape and rejects bad rows or oversized bodies", () => {
-  const backup = { app: "titan", schemaVersion: 6, exportedAt: "2026-12-01T09:00:00.000Z", tables: { set_logs: [{ id: 1, weight_kg: 60, rir: null }] } };
+  const backup = {
+    app: "titan",
+    schemaVersion: 8,
+    exportedAt: "2026-12-01T09:00:00.000Z",
+    tables: { set_logs: { columns: ["date", "weight_kg", "rir"], rows: [["2026-11-30", 60, null]] } },
+  };
   assert.deepEqual(parseTitanBackup(backup, 200), backup);
   assert.equal(parseTitanBackup({ ...backup, app: "other" }, 200), null);
-  assert.equal(parseTitanBackup({ ...backup, tables: { set_logs: [{ nested: { a: 1 } }] } }, 200), null);
+  assert.equal(parseTitanBackup({ ...backup, tables: { set_logs: { columns: ["date"], rows: [[{ a: 1 }]] } } }, 200), null);
+  assert.equal(parseTitanBackup({ ...backup, tables: { set_logs: { columns: ["date", "reps"], rows: [["2026-11-30"]] } } }, 200), null);
+  assert.equal(parseTitanBackup({ ...backup, tables: { set_logs: [{ date: "2026-11-30" }] } }, 200), null);
+  assert.equal(parseTitanBackup({ ...backup, tables: { set_logs: { columns: ["date", "date"], rows: [["a", "b"]] } } }, 200), null);
   assert.equal(parseTitanBackup(backup, 2_000_000), null);
 });
 

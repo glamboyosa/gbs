@@ -178,3 +178,15 @@ export const readTitanSummary = async (store: Store | null = configuredStore()):
   if (parsed) new Intl.DateTimeFormat("en-GB", { timeZone: parsed.timeZone });
   return parsed;
 };
+
+/** Averages recorded step counts in the seven complete local dates before today. */
+export const averageTitanSteps = (days: TitanSummary["days"], today: string) => {
+  const start = new Date(`${today}T12:00:00Z`);
+  start.setUTCDate(start.getUTCDate() - 7);
+  const firstDate = start.toISOString().slice(0, 10);
+  const recorded = days.filter((day) => day.date >= firstDate && day.date < today && day.steps !== null);
+  return recorded.length ? {
+    average: Math.round(recorded.reduce((sum, day) => sum + day.steps!, 0) / recorded.length),
+    days: recorded.length,
+  } : null;
+};

@@ -1,6 +1,6 @@
 ---
 import { getStravaSummary } from "@/server/strava";
-import { readTitanSummary } from "@/server/titan";
+import { averageTitanSteps, readTitanSummary } from "@/server/titan";
 import { formatMovingTime } from "@/utils/strava";
 
 let summary = null;
@@ -23,12 +23,13 @@ const dateLabel = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateSt
 const todayParts = new Intl.DateTimeFormat("en-CA", { timeZone: titan?.timeZone ?? "UTC", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
 const part = (type: string) => todayParts.find((item) => item.type === type)?.value;
 const today = new Date(`${part("year")}-${part("month")}-${part("day")}T12:00:00Z`);
+const steps = titan ? averageTitanSteps(titan.days, today.toISOString().slice(0, 10)) : null;
 const days = Array.from({ length: 7 }, (_, index) => {
   const date = new Date(today);
   date.setUTCDate(date.getUTCDate() - 6 + index);
   const key = date.toISOString().slice(0, 10);
   const activity = titan?.days.find((day) => day.date === key);
-  return { date: key, label: date.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" }), strength: activity?.strength ?? false, run: activity?.run ?? false };
+  return { date: key, label: date.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" }), strength: activity?.strength ?? false, run: activity?.run ?? false, walk: activity?.walk ?? false };
 });
 ---
 
@@ -45,13 +46,14 @@ const days = Array.from({ length: 7 }, (_, index) => {
     <div class="training-week">
       <ul aria-label="Last seven days of training">
         {days.map((day) => (
-          <li aria-label={`${dateLabel(day.date)}: ${day.strength ? "strength recorded" : "no strength recorded"}, ${day.run ? "run recorded" : "no run recorded"}`}>
+          <li aria-label={`${dateLabel(day.date)}: ${day.strength ? "strength recorded" : "no strength recorded"}, ${day.run ? "run recorded" : "no run recorded"}, ${day.walk ? "walk recorded" : "no walk recorded"}`}>
             <span aria-hidden="true">{day.label}</span>
-            <span class="training-marks" aria-hidden="true"><i class:list={["strength-mark", { recorded: day.strength }]} /><i class:list={["run-mark", { recorded: day.run }]} /></span>
+            <span class="training-marks" aria-hidden="true"><i class:list={["strength-mark", { recorded: day.strength }]} /><i class:list={["run-mark", { recorded: day.run }]} /><i class:list={["walk-mark", { recorded: day.walk }]} /></span>
           </li>
         ))}
       </ul>
-      <p class="training-legend"><span><i class="strength-mark recorded" /> Lift</span><span><i class="run-mark recorded" /> Run</span><time datetime={titan.generatedAt}>Synced {new Date(titan.generatedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: titan.timeZone })}</time></p>
+      <p class="training-legend"><span><i class="strength-mark recorded" /> Lift</span><span><i class="run-mark recorded" /> Run</span><span><i class="walk-mark recorded" /> Walk</span><time datetime={titan.generatedAt}>Synced {new Date(titan.generatedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: titan.timeZone })}</time></p>
+      {steps && <p class="training-steps"><strong>{steps.average.toLocaleString("en-GB")}</strong> steps/day <span>Last 7 complete days · {steps.days}/7 recorded</span></p>}
     </div>
   )}
   <div class="training-running">

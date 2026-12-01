@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { parseTitanBackup, parseTitanSummary, readTitanSummary, saveTitanBackup, saveTitanSummary, type TitanSummary } from "./titan.ts";
+import { averageTitanSteps, parseTitanBackup, parseTitanSummary, readTitanSummary, saveTitanBackup, saveTitanSummary, type TitanSummary } from "./titan.ts";
 
 const summary = (overrides: Partial<TitanSummary> = {}): TitanSummary => ({
   version: 1,
@@ -116,4 +116,21 @@ test("reads only the public Titan summary and handles missing or invalid data", 
   assert.equal(await readTitanSummary(null), null);
   value = summary({ timeZone: "invalid-zone" });
   await assert.rejects(readTitanSummary(store as never), RangeError);
+});
+
+
+test("averages only recorded steps from the seven complete days, including recorded zeroes", () => {
+  const day = (date: string, steps: number | null): TitanSummary["days"][number] => ({ date, steps, strength: false, run: false, walk: false });
+  assert.deepEqual(averageTitanSteps([
+    day("2026-11-23", 99000),
+    day("2026-11-24", 3000),
+    day("2026-11-25", null),
+    day("2026-11-26", 0),
+    day("2026-11-30", 6000),
+    day("2026-12-01", 50000),
+    day("2026-12-02", 50000),
+  ], "2026-12-01"), { average: 3000, days: 3 });
+  assert.equal(averageTitanSteps([], "2026-12-01"), null);
+  assert.equal(averageTitanSteps([day("2026-11-30", null)], "2026-12-01"), null);
+  assert.deepEqual(averageTitanSteps([day("2026-12-31", 8000)], "2027-01-01"), { average: 8000, days: 1 });
 });

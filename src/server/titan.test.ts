@@ -1,0 +1,85 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { parseTitanBackup, parseTitanSummary, saveTitanBackup, saveTitanSummary, type TitanSummary } from "./titan.ts";
+
+const summary = (overrides: Partial<TitanSummary> = {}): TitanSummary => ({
+  version: 1,
+  generatedAt: "2026-12-01T09:00:00.000Z",
+  timeZone: "Europe/London",
+  latestSession: {
+    id: "titan-2026-11-30",
+    date: "2026-11-30",
+    name: "Chest + Triceps",
+    sets: 13,
+    volumeKg: 4280,
+    completedAt: "2026-11-30T19:42:10.000Z",
+  },
+  days: [{ date: "2026-11-30", strength: true, run: false }],
+  ...overrides,
+});
+
+/** Redis with the two Lua scripts played out in JavaScript, keyed the same way. */
+const fakeStore = () => {
+  const values = new Map<string, string>();
+  return {
+    values,
+    eval: async (script: string, keys: string[], args: unknown[]) => {
+      if (script.includes("generatedAt")) {
+        const current = values.get(keys[0]);
+        if (current && JSON.parse(current).generatedAt >= String(args[0])) return 0;
+        values.set(keys[0], String(args[1]));
+        return 1;
+      }
+      const revision = Number(values.get(keys[1]) ?? 0);
+      if (revision !== Number(args[0])) return -1;
+      values.set(keys[0], String(args[1]));
+      values.set(keys[1], String(revision + 1));
+      return revision + 1;
+    },
+    mget: async () => [],
+  };
+};
+
+test("accepts a well-formed summary and drops unknown fields", () => {
+  const parsed = parseTitanSummary({ ...summary(), extra: "nope", latestSession: { ...summary().latestSession, sets: 13, route: [1, 2] } });
+  assert.deepEqual(parsed, summary());
+});
+
+test("accepts a summary with no lifting session yet", () => {
+  assert.deepEqual(parseTitanSummary(summary({ latestSession: null })), summary({ latestSession: null }));
+});
+
+test("rejects malformed summaries", () => {
+  assert.equal(parseTitanSummary(null), null);
+  assert.equal(parseTitanSummary({ ...summary(), version: 2 }), null);
+  assert.equal(parseTitanSummary({ ...summary(), generatedAt: "yesterday" }), null);
+  assert.equal(parseTitanSummary({ ...summary(), days: [{ date: "2026-11-30", strength: "yes", run: false }] }), null);
+  assert.equal(parseTitanSummary({ ...summary(), latestSession: { ...summary().latestSession, sets: 0 } }), null);
+  assert.equal(parseTitanSummary({ ...summary(), latestSession: { ...summary().latestSession, volumeKg: -1 } }), null);
+  assert.equal(parseTitanSummary({ ...summary(), days: Array.from({ length: 32 }, () => ({ date: "2026-11-30", strength: true, run: true })) }), null);
+});
+
+test("keeps the newer summary when an older upload arrives late", async () => {
+  const store = fakeStore();
+  assert.equal(await saveTitanSummary(summary({ generatedAt: "2026-12-01T09:00:00.000Z" }), store as never), "saved");
+  assert.equal(await saveTitanSummary(summary({ generatedAt: "2026-12-01T08:59:00.000Z", latestSession: null }), store as never), "older");
+  assert.equal(JSON.parse(store.values.get("titan_summary_v1")!).latestSession.id, "titan-2026-11-30");
+});
+
+test("accepts a backup's outer shape and rejects bad rows or oversized bodies", () => {
+  const backup = { app: "titan", schemaVersion: 6, exportedAt: "2026-12-01T09:00:00.000Z", tables: { set_logs: [{ id: 1, weight_kg: 60, rir: null }] } };
+  assert.deepEqual(parseTitanBackup(backup, 200), backup);
+  assert.equal(parseTitanBackup({ ...backup, app: "other" }, 200), null);
+  assert.equal(parseTitanBackup({ ...backup, tables: { set_logs: [{ nested: { a: 1 } }] } }, 200), null);
+  assert.equal(parseTitanBackup(backup, 2_000_000), null);
+});
+
+test("saves a backup only on top of the revision the phone merged", async () => {
+  const store = fakeStore();
+  const backup = { app: "titan" as const, schemaVersion: 6, exportedAt: "2026-12-01T09:00:00.000Z", tables: {} };
+  assert.deepEqual(await saveTitanBackup(backup, 0, store as never), { status: "saved", revision: 1 });
+  assert.deepEqual(await saveTitanBackup(backup, 0, store as never), { status: "stale" });
+  assert.deepEqual(await saveTitanBackup(backup, 1, store as never), { status: "saved", revision: 2 });
+  assert.deepEqual(await saveTitanBackup(backup, "1", store as never), { status: "invalid" });
+});

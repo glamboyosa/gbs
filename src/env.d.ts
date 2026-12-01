@@ -11,6 +11,7 @@ interface ImportMetaEnv {
     readonly STRAVA_ACCESS_TOKEN: string;
     readonly STRAVA_REFRESH_TOKEN: string;
     readonly STRAVA_SETUP_TOKEN: string;
+    readonly TITAN_SYNC_TOKEN: string;
   }
 
   interface ImportMeta {

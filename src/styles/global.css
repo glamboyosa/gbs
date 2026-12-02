@@ -584,8 +584,8 @@ body:has(.neutral-shell) { background: var(--paper); }
 /* Homepage split: a quiet intro pinned left, beside a flat feed of the live sections */
 .home-split .dashboard { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(32px, 6vw, 96px); row-gap: 0; align-items: start; }
 .home-split .dashboard > * { grid-column: 2; }
-.home-split .panel { min-height: 0; margin: 0; padding: 30px 0; border-top: 1px solid var(--divider); border-radius: 0; background: none; box-shadow: none; color: var(--ink); }
-.home-split .intro-panel { grid-column: 1; grid-row: 1 / span 20; padding: 30px 0; border-top: 0; }
+.home-split .panel { min-height: 0; margin: 0; padding: 32px 0; border-top: 1px solid var(--divider); border-radius: 0; background: none; box-shadow: none; color: var(--ink); }
+.home-split .intro-panel { grid-column: 1; grid-row: 1 / span 20; padding: 32px 0; border-top: 0; }
 /* Pin the intro only when the whole of it fits in the window */
 @media (min-width: 901px) and (min-height: 640px) { .home-split .intro-panel { position: sticky; top: 24px; } }
 .home-split .intro-panel::after { display: none; }
@@ -596,6 +596,34 @@ body:has(.neutral-shell) { background: var(--paper); }
 .home-split .updates-banner { padding-inline: 0; border-bottom: 1px solid var(--divider); border-radius: 0; background: none; box-shadow: none; }
 .home-split .uses-panel { grid-template-columns: 1fr; }
 .home-split .reading-current h2 { font-size: clamp(18px, 1.5vw, 22px); letter-spacing: -0.03em; line-height: 1.15; }
+/* Feed rhythm: 32px around each section, 20px from a label to its content, 64px list rows */
+.home-split .panel-label { min-height: 20px; margin-bottom: 20px; }
+/* Label links and controls keep their 44px hit area without making the label row taller */
+.home-split .panel-label a { display: inline-flex; align-items: center; min-height: 44px; }
+.home-split .panel-label a, .home-split .carousel-controls { margin-block: -12px; }
+.home-split .home-gaming .gaming-mini-covers { margin-top: 0; }
+.home-split .training-panel { gap: 20px; }
+.home-split .training-panel > .panel-label { margin-bottom: 0; }
+.home-split .training-week li { gap: 8px; padding: 0; border-top: 0; }
+.home-split .training-legend { margin-top: 12px; }
+.home-split .training-steps { margin-top: 20px; }
+/* 32px, a section-sized step, keeps Strava apart from Titan without a rule */
+.home-split .training-running { margin-top: 12px; border-top: 0; }
+.home-split .strava-stats { margin-top: 0; }
+.home-split .listening-content { min-height: 0; }
+.home-split .listening-content .muted { margin-bottom: 20px; }
+.home-split .project-list { margin-top: 20px; }
+.home-split .reading-panel-body { margin-top: 0; }
+.home-split .uses-panel { row-gap: 20px; }
+.home-split .uses-panel .panel-label { margin-bottom: 0; }
+.home-split .project-list a, .home-split .writing-links a { min-height: 64px; }
+/* Dividers sit between rows only */
+.home-split .project-list a:first-child, .home-split .writing-links a:first-child { border-top: 0; }
+.home-split .project-list a:last-child, .home-split .writing-links a:last-child { border-bottom: 0; }
+@media (min-width: 901px) {
+  /* The first section of the column needs no rule above it */
+  .home-split .intro-panel + .panel { border-top: 0; }
+}
 .intro-more { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 8px; color: var(--ink); font-size: 14px; font-weight: 500; text-decoration: underline; text-decoration-color: var(--divider); text-underline-offset: 4px; transition: text-decoration-color 160ms ease-out; }
 .intro-more span { display: inline-block; transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1); }
 

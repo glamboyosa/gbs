@@ -586,8 +586,15 @@ body:has(.neutral-shell) { background: var(--paper); }
 .home-split .dashboard > * { grid-column: 2; }
 .home-split .panel { min-height: 0; margin: 0; padding: 32px 0; border-top: 1px solid var(--divider); border-radius: 0; background: none; box-shadow: none; color: var(--ink); }
 .home-split .intro-panel { grid-column: 1; grid-row: 1 / span 20; padding: 32px 0; border-top: 0; }
-/* Pin the intro only when the whole of it fits in the window */
-@media (min-width: 901px) and (min-height: 640px) { .home-split .intro-panel { position: sticky; top: 24px; } }
+@media (min-width: 901px) {
+  /* Keep the nav in view so the "More about me" hover can still point at About after scrolling.
+     The padding and negative margin give it room when stuck without moving it at rest. */
+  .home-split .site-header { position: sticky; top: 0; z-index: 30; min-height: 78px; margin-top: -12px; margin-bottom: 16px; padding-block: 12px; background: var(--paper); }
+  /* Keyboard focus scrolls links clear of the stuck header */
+  html:has(.home-split) { scroll-padding-top: 78px; }
+}
+/* Pin the intro under the 78px header only when the whole of it fits in the window */
+@media (min-width: 901px) and (min-height: 694px) { .home-split .intro-panel { position: sticky; top: 78px; } }
 .home-split .intro-panel::after { display: none; }
 .home-split .intro-panel h1 { margin: 18px 0; font-size: clamp(34px, 4vw, 48px); }
 .home-split .intro-panel h1 em { color: var(--purple); }

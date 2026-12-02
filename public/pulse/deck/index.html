@@ -258,7 +258,7 @@ h3 { font-size: 44px; line-height: 1.1; font-weight: 700; }
 <div class="price yellow"><p class="label">To start</p><p class="amount">Free</p><p class="body">Your first 5 voice notes</p></div>
 <div class="price"><p class="label">10 notes</p><p class="amount">$4</p><p class="body" data-usd-cents="400" data-pulses="10">≈ ₦5,500 · ₦550 each</p></div>
 <div class="price"><p class="label">100 notes</p><p class="amount">$28</p><p class="body" data-usd-cents="2800" data-pulses="100">≈ ₦38,000 · ₦380 each</p></div>
-<div class="price"><p class="label">500 notes</p><p class="amount">$120</p><p class="body" data-usd-cents="12000" data-pulses="500">≈ ₦160,000 · ₦330 each</p></div>
+<div class="price"><p class="label">500 notes</p><p class="amount">$120</p><p class="body" data-usd-cents="12000" data-pulses="500">≈ ₦165,000 · ₦330 each</p></div>
 </div>
 <p class="note">Notes never expire. <span data-rate-note>Naira at today’s rate</span>; the site shows your currency. Need more than 1,000 at once? We’ll work out a price.</p>
 <div class="footer"><span>pulseapp.click</span><span>7</span></div>
@@ -301,8 +301,9 @@ fit()
 show(i)
 
 // Pack prices in the visitor's chosen currency (?currency=GBP), naira by
-// default, at today's rate from the source pulseapp.click uses, rounded to two
-// significant figures like the site. USD shows cents per note. The naira
+// default, at today's rate from the source pulseapp.click uses. The price per
+// note is rounded to two significant figures like the site, and the total is
+// that times the notes, so the two always agree. USD shows cents per note. The naira
 // figures written in the page are the fallback if the rate can't be fetched.
 const code = (new URLSearchParams(location.search).get('currency') || 'NGN').toUpperCase()
 const lines = document.querySelectorAll('[data-usd-cents]')
@@ -318,8 +319,8 @@ if (code === 'USD') {
     .then((data) => {
       const rate = data.result === 'success' && data.rates && data.rates[code]
       if (!rate) return
-      const fmt = (n) => {
-        const rounded = Number(n.toPrecision(2))
+      const fmt = (n, round = true) => {
+        const rounded = round ? Number(n.toPrecision(2)) : n
         const digits = Number.isInteger(rounded) ? 0 : 2
         const options = { style: 'currency', currency: code, minimumFractionDigits: digits, maximumFractionDigits: digits }
         const narrow = new Intl.NumberFormat('en', { ...options, currencyDisplay: 'narrowSymbol' }).format(rounded)
@@ -327,8 +328,9 @@ if (code === 'USD') {
         return narrow.includes('$') ? new Intl.NumberFormat('en-US', options).format(rounded) : narrow
       }
       lines.forEach((el) => {
-        const total = (+el.dataset.usdCents / 100) * rate
-        el.textContent = `≈ ${fmt(total)} · ${fmt(total / +el.dataset.pulses)} each`
+        const pulses = +el.dataset.pulses
+        const each = Number((((+el.dataset.usdCents / 100) * rate) / pulses).toPrecision(2))
+        el.textContent = `≈ ${fmt(Math.round(each * pulses * 100) / 100, false)} · ${fmt(each)} each`
       })
       if (code !== 'NGN') note.textContent = `${code} at today’s rate`
     })

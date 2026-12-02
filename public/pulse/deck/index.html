@@ -189,10 +189,36 @@ h3 { font-size: 44px; line-height: 1.1; font-weight: 700; }
   to { opacity: 1; transform: translateY(0); }
 }
 
+.split { display: flex; gap: 72px; align-items: center; flex: 1; }
+.split .points { flex: 1; padding-left: 40px; font-size: 34px; }
+.mock {
+  background: #FFFDF7;
+  border: 4px solid var(--ink);
+  border-radius: 20px;
+  box-shadow: 10px 10px 0 var(--ink);
+}
+.spots { width: 760px; padding: 36px; display: flex; flex-direction: column; gap: 20px; }
+.spots .title { font-family: 'Bricolage Grotesque', Georgia, sans-serif; font-size: 36px; font-weight: 800; }
+.spot { display: flex; align-items: center; gap: 20px; border: 3px solid var(--ink); border-radius: 12px; padding: 14px 20px; font-size: 30px; font-weight: 600; }
+.spot svg { width: 48px; height: 48px; flex: none; }
+.filter { align-self: flex-start; font-size: 24px; font-weight: 600; border: 3px solid var(--ink); border-radius: 12px; padding: 8px 16px; background: var(--yellow); }
+.tent { width: 460px; padding: 24px 28px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.tent .biz { display: flex; align-items: center; gap: 14px; font-size: 26px; font-weight: 800; font-family: 'Bricolage Grotesque', Georgia, sans-serif; }
+.tent .logo { width: 44px; height: 44px; border: 3px solid var(--ink); border-radius: 8px; }
+.tent .q { font-family: 'Bricolage Grotesque', Georgia, sans-serif; font-size: 40px; font-weight: 800; line-height: 1.05; }
+.tent .frame { border: 12px solid var(--yellow); outline: 3px solid var(--ink); background: #fff; padding: 10px; }
+.tent .frame svg { width: 170px; height: 170px; display: block; }
+.tent .line { font-size: 24px; font-weight: 600; }
+.tent .tag { font-size: 20px; font-weight: 700; letter-spacing: 0.08em; border: 4px solid var(--yellow); padding: 2px 14px; }
+.sheet { width: 300px; height: 424px; padding: 18px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); gap: 12px; }
+.sheet div { border: 2px dashed var(--ink-soft); border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+.sheet svg { width: 70px; height: 70px; }
+.mock-cap { font-size: 24px; font-weight: 600; color: var(--ink-soft); text-align: center; margin-top: 20px; }
 </style>
 </head>
 <body>
 <div class="stage" id="stage">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="qr" viewBox="0 0 21 21"><path fill="#1A1814" d="M0 0h7v7H0zM2 2v3h3V2zM14 0h7v7h-7zM16 2v3h3V2zM0 14h7v7H0zM2 16v3h3v-3zM9 0h2v2H9zM9 3h3v2H9zM8 6h2v3H8zM11 8h3v2h-3zM0 9h3v2H0zM4 8h2v3H4zM15 9h2v2h-2zM18 8h3v3h-3zM9 11h2v3H9zM12 12h3v2h-3zM16 12h2v4h-2zM19 13h2v2h-2zM9 15h3v2H9zM13 16h2v3h-2zM9 18h3v3H9zM17 17h4v2h-4zM16 20h2v1h-2z"/></symbol></svg>
 <section id="cover" class="dark" data-transition="fade">
 <div style="display:flex; align-items:center; gap:28px;">
 <svg width="96" height="96" viewBox="0 0 40 40" aria-label="Pulse logo"><rect width="40" height="40" rx="8" fill="#F5D23A"/><g transform="translate(9.2 9.2) scale(0.54)"><rect x="2" y="16" width="4" height="8" fill="#1A1814"/><rect x="8" y="10" width="4" height="20" fill="#1A1814"/><rect x="14" y="4" width="4" height="32" fill="#1A1814"/><rect x="20" y="8" width="4" height="24" fill="#1A1814"/><rect x="26" y="12" width="4" height="16" fill="#1A1814"/><rect x="32" y="16" width="4" height="8" fill="#1A1814"/></g></svg>
@@ -236,6 +262,53 @@ h3 { font-size: 44px; line-height: 1.1; font-weight: 700; }
 </div>
 <div class="footer"><span>pulseapp.click</span><span>4</span></div>
 </section>
+<section id="spots" class="tint" data-transition="fade">
+<p class="eyebrow">Tables and branches</p>
+<h2>Every table gets its own QR.</h2>
+<div class="split">
+<ul class="points">
+<li>Add a table, an area or a branch by name. Each one gets its own code.</li>
+<li>Notes from a table’s QR are tagged with that table.</li>
+<li>Filter the dashboard by table to see where things go wrong.</li>
+<li>Remove a table and its printed code still works, untagged.</li>
+</ul>
+<div class="mock spots rise">
+<p class="title">Branches &amp; tables</p>
+<div class="spot"><svg><use href="#qr"/></svg>Table 4</div>
+<div class="spot"><svg><use href="#qr"/></svg>Garden</div>
+<div class="spot"><svg><use href="#qr"/></svg>Wuse branch</div>
+<p class="filter">Showing: Table 4</p>
+</div>
+</div>
+<div class="footer"><span>pulseapp.click</span><span>5</span></div>
+</section>
+<section id="tents" data-transition="fade">
+<p class="eyebrow">Table tents and stickers</p>
+<h2>Pulse prints it for you.</h2>
+<div class="split">
+<ul class="points">
+<li>A4 table tent that folds in half, or 6 stickers per sheet.</li>
+<li>Your logo, your question, and your colour around the QR.</li>
+<li>Your own line under the code, like “Scan to tell the chef how it was.”</li>
+<li>Print one table or all at once, or save a PDF for the print shop.</li>
+<li>The QR never changes. Old tents keep working.</li>
+</ul>
+<div>
+<div style="display:flex; gap:40px; align-items:flex-end;">
+<div class="mock tent rise">
+<p class="biz"><span class="logo"></span>Your restaurant</p>
+<p class="q">How was your meal tonight?</p>
+<div class="frame"><svg><use href="#qr"/></svg></div>
+<p class="line">Scan to tell the chef how it was.</p>
+<p class="tag">TABLE 4</p>
+</div>
+<div class="mock sheet rise d1"><div><svg><use href="#qr"/></svg></div><div><svg><use href="#qr"/></svg></div><div><svg><use href="#qr"/></svg></div><div><svg><use href="#qr"/></svg></div><div><svg><use href="#qr"/></svg></div><div><svg><use href="#qr"/></svg></div></div>
+</div>
+<div style="display:flex; gap:40px;"><p class="mock-cap" style="width:460px;">Table tent</p><p class="mock-cap" style="width:300px;">Stickers, 6 per sheet</p></div>
+</div>
+</div>
+<div class="footer"><span>pulseapp.click</span><span>6</span></div>
+</section>
 <section id="events" class="tint" data-transition="fade">
 <p class="eyebrow">For events and catering</p>
 <h2 style="width:1400px;">Every event gets its own code.</h2>
@@ -245,23 +318,23 @@ h3 { font-size: 44px; line-height: 1.1; font-weight: 700; }
 <li>Share the summary with a corporate client after the job, as proof it went well.</li>
 <li>Busy season? Buy more pulses in one go, with flexible pricing for big orders.</li>
 </ul>
-<div class="footer"><span>pulseapp.click</span><span>5</span></div>
+<div class="footer"><span>pulseapp.click</span><span>7</span></div>
 </section>
 <section id="statement" class="accent" data-transition="fade" style="justify-content:center;">
 <h1 class="rise" style="width:1500px;">30 seconds from your guest. What to fix, for you.</h1>
-<div class="footer"><span>pulseapp.click</span><span>6</span></div>
+<div class="footer"><span>pulseapp.click</span><span>8</span></div>
 </section>
 <section id="pricing" data-transition="fade">
 <p class="eyebrow">Pricing</p>
 <h2>Pay per voice note. No subscription.</h2>
 <div class="price-row">
-<div class="price yellow"><p class="label">To start</p><p class="amount">Free</p><p class="body">Your first 5 voice notes</p></div>
+<div class="price yellow"><p class="label">To start</p><p class="amount">Free</p><p class="body">Your first 5 voice notes. No card needed.</p></div>
 <div class="price"><p class="label">10 notes</p><p class="amount">$4</p><p class="body" data-usd-cents="400" data-pulses="10">≈ ₦5,500 · ₦550 each</p></div>
 <div class="price"><p class="label">100 notes</p><p class="amount">$28</p><p class="body" data-usd-cents="2800" data-pulses="100">≈ ₦38,000 · ₦380 each</p></div>
 <div class="price"><p class="label">500 notes</p><p class="amount">$120</p><p class="body" data-usd-cents="12000" data-pulses="500">≈ ₦165,000 · ₦330 each</p></div>
 </div>
-<p class="note">Notes never expire. <span data-rate-note>Naira at today’s rate</span>; the site shows your currency. Need more than 1,000 at once? We’ll work out a price.</p>
-<div class="footer"><span>pulseapp.click</span><span>7</span></div>
+<p class="note">Buy a pack only when you need more. Notes never expire. We never store your card.<br><span data-rate-note>Naira at today’s rate</span>; the site shows your currency. Need more than 1,000 at once? We’ll work out a price.</p>
+<div class="footer"><span>pulseapp.click</span><span>9</span></div>
 </section>
 <section id="demo" class="dark" data-transition="fade">
 <p class="eyebrow" style="color:#D9D3C4;">Let’s try it</p>
@@ -272,7 +345,7 @@ h3 { font-size: 44px; line-height: 1.1; font-weight: 700; }
 <div class="card yellow rise d2"><p class="num">3</p><h3>See it</h3><p class="body">The summary lands on the dashboard in under a minute.</p></div>
 </div>
 <p class="lede" style="font-size:36px;">Then: sign up free at pulseapp.click, print your first table tent, and your first 5 notes are on us.</p>
-<div class="footer"><span>pulseapp.click</span><span>8</span></div>
+<div class="footer"><span>pulseapp.click</span><span>10</span></div>
 </section>
 </div>
 <p class="hint">← → to move · tap the sides</p>

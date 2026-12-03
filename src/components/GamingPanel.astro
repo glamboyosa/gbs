@@ -6,7 +6,7 @@ interface Props { games: GamingGame[] }
 const { games } = Astro.props;
 const { ps5, nintendo } = getRecentGamingActivity(games);
 ---
-<a href="/gaming" class="panel home-gaming">
+<a href="/gaming" class="panel home-gaming" id="gaming">
   <div class="panel-label">GAMING</div>
   <div class="gaming-mini-covers" aria-hidden="true">{games.flatMap((game) => game.imageUrl ? [game.imageUrl] : []).slice(0, 6).map((imageUrl) => <img src={imageUrl} alt="" width="66" height="80" loading="lazy" />)}</div>
   {ps5 && <p>Last played on PS5: {ps5.title}</p>}

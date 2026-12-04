@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pulse × beplated</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600..800&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+html, body { margin: 0; height: 100%; background: #1A1814; overflow: hidden; }
+* { box-sizing: border-box; }
+p, h1, h2, h3, ul { margin: 0; }
+:root {
+  --paper: #FAF8F2;
+  --paper-2: #F1ECDF;
+  --ink: #1A1814;
+  --ink-soft: #4A4540;
+  --yellow: #F5D23A;
+  --navy: #173969;
+}
+body { font-family: 'Inter', Arial, sans-serif; color: var(--ink); }
+.stage { position: fixed; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; }
+section {
+  position: absolute; inset: 0; width: 1920px; height: 1080px;
+  padding: 96px 128px 150px; background: var(--paper);
+  display: none; flex-direction: column; gap: 32px;
+}
+section.on { display: flex; }
+section.tint { background: var(--paper-2); }
+h2 { font-family: 'Bricolage Grotesque', Georgia, sans-serif; font-weight: 800; letter-spacing: -0.02em; font-size: 68px; line-height: 1.05; }
+.eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); }
+.footer { position: absolute; left: 128px; bottom: 64px; width: 1664px; display: flex; justify-content: space-between; font-size: 24px; color: var(--ink-soft); }
+.hint { position: fixed; right: 16px; bottom: 12px; font: 13px/1 Inter, Arial, sans-serif; color: #8a8478; }
+
+/* Legend: who owns each step. Navy is beplated, yellow is Pulse, dashed is proposed. */
+.legend { display: flex; gap: 36px; font-size: 24px; font-weight: 600; color: var(--ink-soft); }
+.legend span { display: inline-flex; align-items: center; gap: 12px; }
+.key { width: 28px; height: 28px; border-radius: 8px; border: 4px solid var(--ink); }
+.key.bp { background: var(--navy); border-color: var(--navy); }
+.key.pulse { background: var(--yellow); }
+.key.new { background: transparent; border-style: dashed; }
+
+/* Journey */
+.journey { display: flex; align-items: stretch; gap: 20px; }
+.step {
+  flex: 1; border: 4px solid var(--ink); border-radius: 20px; background: #FFFDF7;
+  padding: 26px 24px; display: flex; flex-direction: column; gap: 10px;
+}
+.step .n { font-size: 20px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+.step h3 { font-family: 'Bricolage Grotesque', Georgia, sans-serif; font-size: 34px; font-weight: 800; line-height: 1.1; }
+.step p { font-size: 24px; line-height: 1.35; color: var(--ink-soft); }
+.step.bp { border-color: var(--navy); }
+.step.bp .n { color: var(--navy); }
+.step.pulse { background: var(--yellow); box-shadow: 8px 8px 0 var(--ink); }
+.step.pulse p, .step.pulse .n { color: var(--ink); }
+.step.new { border-style: dashed; background: transparent; }
+.arrow { align-self: center; font-size: 40px; font-weight: 800; color: var(--ink-soft); }
+
+/* Phone card shown on the proposed step */
+.ask { margin-top: 6px; border: 3px solid var(--navy); border-radius: 14px; background: #fff; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.ask .t { font-size: 22px; font-weight: 600; color: var(--navy); }
+.ask .q { font-size: 24px; font-weight: 700; }
+.ask .mic { align-self: flex-start; font-size: 20px; font-weight: 700; background: var(--ink); color: #fff; border-radius: 999px; padding: 6px 16px; }
+
+.status { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.box { border: 4px solid var(--ink); border-radius: 20px; padding: 26px 30px; background: #FFFDF7; display: flex; flex-direction: column; gap: 12px; }
+.box.new { border-style: dashed; background: transparent; }
+.box h3 { font-size: 24px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+.box ul { padding-left: 28px; font-size: 26px; line-height: 1.4; color: var(--ink-soft); }
+.box li + li { margin-top: 4px; }
+code { font-family: 'JetBrains Mono', monospace; font-size: 0.85em; }
+
+/* Slide 2: back office with the widget */
+.split { display: flex; gap: 48px; align-items: stretch; }
+.app { flex: 1.1; border: 4px solid var(--navy); border-radius: 20px; background: #fff; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.app .bar { background: var(--navy); color: #fff; padding: 14px 24px; display: flex; gap: 28px; align-items: center; font-size: 22px; }
+.app .bar b { font-size: 26px; letter-spacing: -0.02em; }
+.app .bar span { opacity: 0.75; }
+.app .bar span.on { opacity: 1; font-weight: 600; text-decoration: underline; text-underline-offset: 6px; }
+.app .body { padding: 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; flex: 1; }
+.ticket { border: 2px solid #D5D9E0; border-radius: 12px; padding: 14px 16px; font-size: 20px; color: #374151; display: flex; flex-direction: column; gap: 6px; }
+.ticket b { color: #111827; }
+.fab { position: absolute; right: 24px; bottom: 24px; background: var(--yellow); border: 4px solid var(--ink); border-radius: 999px; padding: 12px 24px; font-size: 24px; font-weight: 700; box-shadow: 6px 6px 0 var(--ink); }
+.code { border-radius: 16px; background: var(--ink); color: #F1ECDF; padding: 20px 24px; font-family: 'JetBrains Mono', monospace; font-size: 20px; line-height: 1.5; white-space: pre; }
+.code .k { color: var(--yellow); }
+.right { flex: 1; display: flex; flex-direction: column; gap: 22px; }
+.note { border: 4px solid var(--ink); border-radius: 20px; background: #FFFDF7; box-shadow: 8px 8px 0 var(--ink); padding: 24px 28px; display: flex; flex-direction: column; gap: 10px; }
+.note .tags { display: flex; gap: 10px; flex-wrap: wrap; font-size: 20px; font-weight: 600; }
+.note .tags span { border: 3px solid var(--ink); border-radius: 10px; padding: 2px 10px; }
+.note .tags .bad { background: var(--ink); color: #fff; }
+.note .said { font-size: 22px; color: var(--ink-soft); font-style: italic; }
+.note .sum { font-family: 'Bricolage Grotesque', Georgia, sans-serif; font-size: 32px; font-weight: 800; line-height: 1.15; }
+.note .meta { font-size: 20px; color: var(--ink-soft); }
+.sample { font-size: 20px; color: var(--ink-soft); }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+
+<section id="guests">
+<p class="eyebrow">Proposal · for beplated restaurants</p>
+<h2>Feedback where guests already order.</h2>
+<div class="legend"><span><i class="key bp"></i>beplated today</span><span><i class="key pulse"></i>Pulse today</span><span><i class="key new"></i>To build together</span></div>
+<div class="journey">
+  <div class="step bp"><p class="n">beplated</p><h3>Scan the table QR</h3><p>Menu opens in the browser. Table 6, no app.</p></div>
+  <p class="arrow">→</p>
+  <div class="step bp"><p class="n">beplated</p><h3>Order and pay</h3><p>Apple Pay or card. Ticket goes to the kitchen.</p></div>
+  <p class="arrow">→</p>
+  <div class="step new"><p class="n">Proposed</p><h3>“How was it?”</h3>
+    <div class="ask"><p class="t">Order screen · Paid</p><p class="q">Wie war’s? Tell the team.</p><p class="mic">● Voice note</p></div>
+  </div>
+  <p class="arrow">→</p>
+  <div class="step pulse"><p class="n">Pulse</p><h3>Guest talks</h3><p>Any language. Up to 2 minutes, or typed if voice won’t work.</p></div>
+  <p class="arrow">→</p>
+  <div class="step pulse"><p class="n">Pulse</p><h3>Owner reads it</h3><p>Summary in German or English, tagged Table 6. Alert if unhappy.</p></div>
+</div>
+<div class="status">
+  <div class="box"><h3>Works today</h3><ul>
+    <li>A link ending <code>?spot=table-6</code> tags the note to Table 6</li>
+    <li>Owner reads it in German, English or 30 more</li>
+    <li>Unhappy alerts and a Monday list of what to fix</li>
+  </ul></div>
+  <div class="box new"><h3>To build together</h3><ul>
+    <li>The prompt on beplated’s paid screen</li>
+    <li>A Pulse account per restaurant, made automatically</li>
+    <li>Feedback in beplated’s dashboard (needs an API)</li>
+  </ul></div>
+</div>
+<div class="footer"><span>pulseapp.click</span><span>Pulse × beplated</span></div>
+</section>
+
+<section id="team" class="tint">
+<p class="eyebrow">For beplated itself · works today</p>
+<h2>Hear from staff inside the back office.</h2>
+<div class="split">
+  <div class="app">
+    <div class="bar"><b>beplated</b><span class="on">Kitchen</span><span>Orders</span><span>Reservations</span><span>Staff</span><span>Close</span></div>
+    <div class="body">
+      <div class="ticket"><b>Table 6 · Course 1</b>2× Chicken Wings<br>1× Bruschetta</div>
+      <div class="ticket"><b>Table 2 · Course 2</b>1× Fish &amp; Chips</div>
+      <div class="ticket"><b>Counter · Takeaway</b>2× Flammkuchen</div>
+    </div>
+    <p class="fab">● Feedback</p>
+  </div>
+  <div class="right">
+    <p class="code"><span class="k">Pulse.identify</span>({ id: 'staff-118' })
+<span class="k">Pulse.setContext</span>({
+  appVersion: '2.4.0',
+  restaurant: 'Café Beispiel',
+  role: 'Manager', module: 'Kitchen'
+})</p>
+    <div class="note">
+      <div class="tags"><span class="bad">Unhappy</span><span>/kitchen</span><span>Manager</span><span>app 2.4.0</span></div>
+      <p class="said">“Der Bon für Tisch 6 kam zweimal in der Küche an …”</p>
+      <p class="sum">Table 6’s ticket printed twice in the kitchen during Friday service.</p>
+      <p class="meta">Café Beispiel · Chrome · iPad · read in English</p>
+    </div>
+    <p class="sample">Sample note, made up for this slide.</p>
+  </div>
+</div>
+<div class="footer"><span>One script tag · your sites only · 10 custom fields per note</span><span>Pulse × beplated</span></div>
+</section>
+
+</div>
+<p class="hint">← → to move · tap the sides</p>
+<script>
+const slides = [...document.querySelectorAll('section')]
+const stage = document.getElementById('stage')
+let i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1))
+const fit = () => {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080)
+  stage.style.transform = `scale(${s}) translate(-50%, -50%)`
+}
+const show = (n) => {
+  i = Math.max(0, Math.min(slides.length - 1, n))
+  slides.forEach((el, k) => el.classList.toggle('on', k === i))
+  history.replaceState(null, '', location.search + '#' + (i + 1))
+}
+addEventListener('resize', fit)
+addEventListener('keydown', (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return
+  if (['ArrowRight', 'PageDown', ' '].includes(e.key)) show(i + 1)
+  if (['ArrowLeft', 'PageUp'].includes(e.key)) show(i - 1)
+})
+addEventListener('click', (e) => show(e.clientX > innerWidth / 2 ? i + 1 : i - 1))
+fit()
+show(i)
+</script>
+</body>
+</html>

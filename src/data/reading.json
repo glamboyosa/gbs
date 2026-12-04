@@ -1,6 +1,7 @@
 {
-  "currentlyReading": "goblet-of-fire",
+  "currentlyReading": "unbearable-lightness-of-being",
   "inRotation": [
+    "unbearable-lightness-of-being",
     "goblet-of-fire",
     "delta-of-venus",
     "a-sport-and-a-pastime",
@@ -8,6 +9,7 @@
     "never-let-me-go"
   ],
   "books": [
+    { "id": "unbearable-lightness-of-being", "title": "The Unbearable Lightness of Being", "creator": "Milan Kundera", "category": "fiction", "coverId": 10439627, "bookUrl": "https://www.goodreads.com/book/show/9717.The_Unbearable_Lightness_of_Being", "authorUrl": "https://en.wikipedia.org/wiki/Milan_Kundera" },
     { "id": "written-on-the-body", "title": "Written on the Body", "creator": "Jeanette Winterson", "category": "fiction", "coverId": 420610, "bookUrl": "https://www.goodreads.com/book/show/20872990-written-on-the-body", "authorUrl": "https://en.wikipedia.org/wiki/Jeanette_Winterson" },
     { "id": "goblet-of-fire", "title": "Harry Potter and the Goblet of Fire", "creator": "J. K. Rowling", "category": "fiction", "coverId": 15159598, "bookUrl": "https://www.goodreads.com/book/show/22037439-harry-potter-and-the-goblet-of-fire", "authorUrl": "https://en.wikipedia.org/wiki/J._K._Rowling" },
     { "id": "the-vegetarian", "title": "The Vegetarian", "creator": "Han Kang", "category": "fiction", "coverId": 8469702, "bookUrl": "https://www.goodreads.com/book/show/49501383-the-vegetarian", "authorUrl": "https://en.wikipedia.org/wiki/Han_Kang" },

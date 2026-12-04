@@ -10,6 +10,7 @@ import Layout from "@/layouts/Layout.astro";
 import reading from "@/data/reading.json";
 import { getLetterboxdSummary, type LetterboxdSummary } from "@/server/letterboxd";
 import { getGamingLibrary } from "@/server/gaming";
+import { getListenBrainzTrack } from "@/server/listenbrainz";
 import GamingPanel from "@/components/GamingPanel.astro";
 import { getHomepageUpdate, getProjectUpdates } from "@/server/project-updates";
 import "@/styles/global.css";
@@ -22,6 +23,8 @@ const inRotation = reading.inRotation
   .filter((id) => id !== reading.currentlyReading)
   .flatMap((id) => reading.books.filter((book) => book.id === id));
 let letterboxdSummary: LetterboxdSummary = { yearCount: 125, latestFilm: null };
+// Started before the other fetches so a slow ListenBrainz reply overlaps them.
+const appleMusicRequest = getListenBrainzTrack().catch(() => null);
 const gamingLibrary = await getGamingLibrary();
 
 try {
@@ -29,6 +32,7 @@ try {
 } catch (error) {
   console.error("Failed to load Letterboxd summary", error);
 }
+const appleMusic = await appleMusicRequest;
 ---
 
 <Layout
@@ -77,11 +81,11 @@ try {
 
       <TrainingPanel />
 
-      <section class="panel listening-panel stagger-item">
+      <section class="panel listening-panel stagger-item" id="listening">
         <div class="panel-label"><span>LISTENING</span><span class="signal" aria-hidden="true">🎵</span></div>
         <div class="listening-content">
-          <p class="muted">Recently played on Spotify.</p>
-          <NowPlaying client:load accessToken={accessToken} />
+          <p class="muted">Recently played on Spotify or Apple Music.</p>
+          <NowPlaying client:load accessToken={accessToken} appleMusic={appleMusic} />
         </div>
       </section>
 

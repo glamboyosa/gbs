@@ -46,6 +46,8 @@ export type SpotifyTrackSummary = {
   playedAt?: string;
 };
 
+export type ListeningTrack = SpotifyTrackSummary & { source: "Spotify" | "Apple Music" };
+
 export type StravaToken = {
   access_token: string;
   refresh_token: string;

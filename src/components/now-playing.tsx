@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import useSWR from "swr";
 import { getValidToken } from "@/lib/utils";
+import { pickLatestTrack } from "@/lib/listening";
 import type { SpotifyTrackSummary } from "@/types";
 
 const fallbackArt = "https://i.scdn.co/image/ab67616d0000b2738863bc11d2aa12b54f5aeb36";
@@ -67,19 +68,21 @@ const getSpotifyTrack = async (accessToken?: string): Promise<SpotifyTrackSummar
   };
 };
 
-export function NowPlaying({ accessToken }: { accessToken?: string }) {
+export function NowPlaying({ accessToken, appleMusic }: { accessToken?: string; appleMusic?: SpotifyTrackSummary | null }) {
   const [expanded, setExpanded] = useState(false);
-  const { data: song } = useSWR("spotify-now-playing", () => getSpotifyTrack(accessToken), {
+  const { data: spotify, isLoading } = useSWR("spotify-now-playing", () => getSpotifyTrack(accessToken), {
     refreshInterval: 15000,
     revalidateOnFocus: false,
     shouldRetryOnError: false,
   });
+  // Show the Apple Music track from the server while Spotify loads, instead of the empty state.
+  const song = pickLatestTrack(isLoading ? null : spotify ?? null, appleMusic ?? null);
 
   if (!song) {
     return (
       <div className="flex min-h-12 items-center gap-3 rounded-full bg-[#171616] px-3 pr-5 text-white shadow-sm">
         <span className="grid size-8 place-items-center rounded-full bg-white/10 text-xs" aria-hidden="true">♪</span>
-        <span className="text-[11px] text-white/65">Spotify is taking a breather</span>
+        <span className="text-[11px] text-white/65">The music is taking a breather</span>
       </div>
     );
   }
@@ -89,7 +92,7 @@ export function NowPlaying({ accessToken }: { accessToken?: string }) {
       layout
       type="button"
       aria-expanded={expanded}
-      aria-label={`${song.isPlaying ? "Now playing" : relativeTime(song.playedAt)}: ${song.title} by ${song.artist}`}
+      aria-label={`${song.isPlaying ? "Now playing" : relativeTime(song.playedAt)} on ${song.source}: ${song.title} by ${song.artist}`}
       onClick={() => setExpanded((value) => !value)}
       className="group flex min-h-12 max-w-full cursor-pointer items-center gap-3 overflow-hidden border-0 bg-[#171616] p-2 pr-4 text-left text-white shadow-sm"
       style={{ borderRadius: expanded ? 18 : 999 }}
@@ -116,7 +119,7 @@ export function NowPlaying({ accessToken }: { accessToken?: string }) {
           >
             <span className="block truncate text-[11px] font-medium">{song.title}</span>
             <span className="mt-0.5 block truncate text-[9px] text-white/55">
-              {song.artist} · {song.isPlaying ? "Playing now" : relativeTime(song.playedAt)}
+              {song.artist} · {song.source} · {song.isPlaying ? "Playing now" : relativeTime(song.playedAt)}
             </span>
           </motion.span>
         ) : (

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { parseListen } from "./listenbrainz-data.ts";
+import { parseItunesArtwork, parseListen } from "./listenbrainz-data.ts";
 
 test("reads a finished listen with its play time and cover art", () => {
   const track = parseListen({
@@ -43,4 +43,19 @@ test("returns null when nothing is playing or the response is malformed", () => 
   assert.equal(parseListen({ payload: { count: 0, listens: [], playing_now: true } }), null);
   assert.equal(parseListen({ payload: { listens: [{ track_metadata: { track_name: "No time", artist_name: "X" } }] } }), null);
   assert.equal(parseListen({ code: 404, error: "Cannot find user" }), null);
+});
+
+test("reads artwork from the iTunes result with the same song title, at a larger size", () => {
+  const payload = {
+    results: [
+      { trackName: "Test Song (Karaoke)", artworkUrl100: "https://example.com/karaoke/100x100bb.jpg" },
+      { trackName: "test song", artworkUrl100: "https://example.com/real/100x100bb.jpg" },
+    ],
+  };
+  assert.equal(parseItunesArtwork(payload, "Test Song"), "https://example.com/real/300x300bb.jpg");
+});
+
+test("returns no iTunes artwork when no result has the same song title", () => {
+  assert.equal(parseItunesArtwork({ results: [{ trackName: "Other", artworkUrl100: "https://example.com/100x100bb.jpg" }] }, "Test Song"), null);
+  assert.equal(parseItunesArtwork({ resultCount: 0, results: [] }, "Test Song"), null);
 });

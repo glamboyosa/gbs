@@ -29,3 +29,16 @@ export const parseListen = (payload: unknown): SpotifyTrackSummary | null => {
     playedAt: isPlaying ? undefined : new Date(listenedAt * 1000).toISOString(),
   };
 };
+
+/**
+ * Reads artwork, at 300px, from the iTunes search result whose song title matches the track.
+ * A search can return covers or other artists first, so no match means no artwork.
+ */
+export const parseItunesArtwork = (payload: unknown, title: string): string | null => {
+  if (!isRecord(payload) || !Array.isArray(payload.results)) return null;
+  const song = payload.results.find(
+    (result) => isRecord(result) && typeof result.trackName === "string" && result.trackName.toLowerCase() === title.toLowerCase(),
+  );
+  if (!isRecord(song) || typeof song.artworkUrl100 !== "string") return null;
+  return song.artworkUrl100.replace("100x100bb", "300x300bb");
+};

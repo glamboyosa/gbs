@@ -1,7 +1,7 @@
 import { Redis } from "@upstash/redis";
 
 import type { SpotifyTrackSummary } from "@/types";
-import { parseListen } from "./listenbrainz-data";
+import { parseItunesArtwork, parseListen } from "./listenbrainz-data";
 
 const redis = new Redis({
   url: import.meta.env.UPSTASH_REDIS_REST_URL,
@@ -18,6 +18,16 @@ const fetchListen = async (path: string): Promise<SpotifyTrackSummary | null> =>
   const response = await fetch(`https://api.listenbrainz.org/1/user/${path}`, { signal: AbortSignal.timeout(3_000) });
   if (!response.ok) throw new Error(`ListenBrainz request failed (${response.status})`);
   return parseListen(await response.json());
+};
+
+// MusicBrainz has no cover for many Apple Music tracks, so look the song up on the Apple catalogue instead.
+const findItunesArtwork = async (track: SpotifyTrackSummary): Promise<string> => {
+  const term = encodeURIComponent(`${track.artist} ${track.title}`);
+  const response = await fetch(`https://itunes.apple.com/search?term=${term}&entity=song&limit=5`, {
+    signal: AbortSignal.timeout(1_500),
+  });
+  if (!response.ok) throw new Error(`iTunes search failed (${response.status})`);
+  return parseItunesArtwork(await response.json(), track.title) ?? "";
 };
 
 /**
@@ -40,6 +50,13 @@ export const getListenBrainzTrack = async (): Promise<SpotifyTrackSummary | null
   }
   const fresh = (playingNow.status === "fulfilled" ? playingNow.value : null)
     ?? (latest.status === "fulfilled" ? latest.value : null);
+
+  if (fresh && !fresh.albumImageUrl) {
+    fresh.albumImageUrl = await findItunesArtwork(fresh).catch((error) => {
+      console.error("Failed to find iTunes artwork", error);
+      return "";
+    });
+  }
 
   let track = fresh ?? cached?.track ?? null;
   // Without fresh data, a cached "playing now" track would otherwise stay playing until ListenBrainz answers again.

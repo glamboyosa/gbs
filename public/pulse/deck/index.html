@@ -214,6 +214,9 @@ h3 { font-size: 44px; line-height: 1.1; font-weight: 700; }
 .sheet div { border: 2px dashed var(--ink-soft); border-radius: 6px; display: flex; align-items: center; justify-content: center; }
 .sheet svg { width: 70px; height: 70px; }
 .mock-cap { font-size: 24px; font-weight: 600; color: var(--ink-soft); text-align: center; margin-top: 20px; }
+.shot { display: block; border: 4px solid var(--ink); border-radius: 20px; box-shadow: 10px 10px 0 var(--ink); background: #fff; }
+.shots { display: flex; flex-direction: column; gap: 28px; }
+.shot.crop { height: 250px; width: 760px; object-fit: cover; object-position: top; }
 </style>
 </head>
 <body>
@@ -249,6 +252,21 @@ h3 { font-size: 44px; line-height: 1.1; font-weight: 700; }
 </div>
 <div class="footer"><span>pulseapp.click</span><span>3</span></div>
 </section>
+<section id="setup" data-transition="fade">
+<p class="eyebrow">Getting started</p>
+<h2>Set up in five minutes.</h2>
+<div class="split">
+<ul class="points">
+<li>Add your question and logo.</li>
+<li>Scan the code with your phone and leave yourself a test note. It’s free.</li>
+<li>Watch it land on the dashboard, summarised, while you wait.</li>
+<li>See the alert you’d get if a guest is unhappy.</li>
+<li>Print your first table tent. Skip any step and replay it later.</li>
+</ul>
+<img class="shot rise" src="/pulse/shots/walkthrough-note-arrives.png" width="1040" height="310" alt="Walkthrough step 3 of 5: the test note arrives with its summary">
+</div>
+<div class="footer"><span>pulseapp.click</span><span>4</span></div>
+</section>
 <section id="get" data-transition="fade">
 <p class="eyebrow">What you get</p>
 <h2>Know what to fix, before it costs you customers.</h2>
@@ -260,7 +278,7 @@ h3 { font-size: 44px; line-height: 1.1; font-weight: 700; }
 <div class="tile"><h3>Google reviews too</h3><p class="body">After they send, guests see your Google review link.</p></div>
 <div class="tile"><h3>Reply privately</h3><p class="body">Answer a guest who asks for a reply, without seeing their email.</p></div>
 </div>
-<div class="footer"><span>pulseapp.click</span><span>4</span></div>
+<div class="footer"><span>pulseapp.click</span><span>5</span></div>
 </section>
 <section id="spots" class="tint" data-transition="fade">
 <p class="eyebrow">Tables and branches</p>
@@ -280,7 +298,7 @@ h3 { font-size: 44px; line-height: 1.1; font-weight: 700; }
 <p class="filter">Showing: Table 4</p>
 </div>
 </div>
-<div class="footer"><span>pulseapp.click</span><span>5</span></div>
+<div class="footer"><span>pulseapp.click</span><span>6</span></div>
 </section>
 <section id="tents" data-transition="fade">
 <p class="eyebrow">Table tents and stickers</p>
@@ -307,7 +325,7 @@ h3 { font-size: 44px; line-height: 1.1; font-weight: 700; }
 <div style="display:flex; gap:40px;"><p class="mock-cap" style="width:460px;">Table tent</p><p class="mock-cap" style="width:300px;">Stickers, 6 per sheet</p></div>
 </div>
 </div>
-<div class="footer"><span>pulseapp.click</span><span>6</span></div>
+<div class="footer"><span>pulseapp.click</span><span>7</span></div>
 </section>
 <section id="events" class="tint" data-transition="fade">
 <p class="eyebrow">For events and catering</p>
@@ -318,11 +336,28 @@ h3 { font-size: 44px; line-height: 1.1; font-weight: 700; }
 <li>Share the summary with a corporate client after the job, as proof it went well.</li>
 <li>Busy season? Buy more pulses in one go, with flexible pricing for big orders.</li>
 </ul>
-<div class="footer"><span>pulseapp.click</span><span>7</span></div>
+<div class="footer"><span>pulseapp.click</span><span>8</span></div>
+</section>
+<section id="platforms" class="tint" data-transition="fade">
+<p class="eyebrow">For software that serves restaurants, shops, hotels or events</p>
+<h2>Add Pulse to your software.</h2>
+<div class="split">
+<ul class="points">
+<li>Create an account and QR codes for each customer through the API.</li>
+<li>Every note reaches you by webhook, ready to show in your own app.</li>
+<li>One dashboard for all your accounts: pulses left, recent feedback and webhook deliveries.</li>
+<li>New partners start with 30 pulses to pilot with.</li>
+</ul>
+<div class="shots">
+<img class="shot rise" src="/pulse/shots/partner-pool.png" width="760" height="284" alt="Partner dashboard: pulses in the pool, accounts and spots">
+<img class="shot crop rise d1" src="/pulse/shots/partner-feedback.png" width="760" height="250" alt="Partner dashboard: the latest feedback, tagged by account and place">
+</div>
+</div>
+<div class="footer"><span>pulseapp.click/partners</span><span>9</span></div>
 </section>
 <section id="statement" class="accent" data-transition="fade" style="justify-content:center;">
 <h1 class="rise" style="width:1500px;">30 seconds from your guest. What to fix, for you.</h1>
-<div class="footer"><span>pulseapp.click</span><span>8</span></div>
+<div class="footer"><span>pulseapp.click</span><span>10</span></div>
 </section>
 <section id="pricing" data-transition="fade">
 <p class="eyebrow">Pricing</p>
@@ -334,7 +369,7 @@ h3 { font-size: 44px; line-height: 1.1; font-weight: 700; }
 <div class="price"><p class="label">500 notes</p><p class="amount">$120</p><p class="body" data-usd-cents="12000" data-pulses="500">≈ ₦165,000 · ₦330 each</p></div>
 </div>
 <p class="note">Buy a pack only when you need more. Notes never expire. We never store your card.<br><span data-rate-note>Naira at today’s rate</span>; the site shows your currency. Need more than 1,000 at once? We’ll work out a price.</p>
-<div class="footer"><span>pulseapp.click</span><span>9</span></div>
+<div class="footer"><span>pulseapp.click</span><span>11</span></div>
 </section>
 <section id="demo" class="dark" data-transition="fade">
 <p class="eyebrow" style="color:#D9D3C4;">Let’s try it</p>
@@ -344,8 +379,8 @@ h3 { font-size: 44px; line-height: 1.1; font-weight: 700; }
 <div class="card rise d1"><p class="num">2</p><h3>Talk</h3><p class="body">Say anything about your last order, in any language you like.</p></div>
 <div class="card yellow rise d2"><p class="num">3</p><h3>See it</h3><p class="body">The summary lands on the dashboard in under a minute.</p></div>
 </div>
-<p class="lede" style="font-size:36px;">Then: sign up free at pulseapp.click, print your first table tent, and your first 5 notes are on us.</p>
-<div class="footer"><span>pulseapp.click</span><span>10</span></div>
+<p class="lede" style="font-size:36px;">Then sign up free at pulseapp.click. The setup takes five minutes, and your first 5 guest notes are on us.</p>
+<div class="footer"><span>pulseapp.click</span><span>12</span></div>
 </section>
 </div>
 <p class="hint">← → to move · tap the sides</p>

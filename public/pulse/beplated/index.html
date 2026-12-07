@@ -95,6 +95,14 @@ code { font-family: 'JetBrains Mono', monospace; font-size: 0.85em; }
 .note .sum { font-family: 'Bricolage Grotesque', Georgia, sans-serif; font-size: 32px; font-weight: 800; line-height: 1.15; }
 .note .meta { font-size: 20px; color: var(--ink-soft); }
 .sample { font-size: 20px; color: var(--ink-soft); }
+
+/* Slide 2: partner dashboard screenshots */
+.dash { display: flex; gap: 56px; align-items: center; flex: 1; }
+.dash .box { flex: 1; }
+.dash .box ul { font-size: 30px; }
+.shots { display: flex; flex-direction: column; gap: 24px; }
+.shot { display: block; width: 820px; border: 4px solid var(--ink); border-radius: 20px; box-shadow: 8px 8px 0 var(--ink); background: #fff; }
+.shot.crop { height: 200px; object-fit: cover; object-position: top; padding: 14px 18px 0; background: #F1ECDF; }
 </style>
 </head>
 <body>
@@ -130,6 +138,25 @@ code { font-family: 'JetBrains Mono', monospace; font-size: 0.85em; }
   </ul></div>
 </div>
 <div class="footer"><span>pulseapp.click</span><span>Pulse × beplated</span></div>
+</section>
+
+<section id="dashboard">
+<p class="eyebrow">For beplated · works today</p>
+<h2>Every restaurant’s notes in one place.</h2>
+<div class="dash">
+  <div class="box"><h3>beplated’s partner dashboard</h3><ul>
+    <li>Pulses left in beplated’s pool, and a top-up</li>
+    <li>Each restaurant and its table QR links</li>
+    <li>Recent notes across all restaurants, tagged by table</li>
+    <li>Recent webhook deliveries, and any being retried</li>
+    <li>30 pulses to pilot with, on us</li>
+  </ul></div>
+  <div class="shots">
+    <img class="shot" src="/pulse/shots/partner-pool.png" width="820" height="306" alt="Partner dashboard: pulses in the pool, accounts and spots">
+    <img class="shot crop" src="/pulse/shots/partner-feedback.png" width="820" height="200" alt="Partner dashboard: the latest note, from a restaurant table">
+  </div>
+</div>
+<div class="footer"><span>pulseapp.click/partners · sample data, made-up restaurants</span><span>Pulse × beplated</span></div>
 </section>
 
 <section id="team" class="tint">

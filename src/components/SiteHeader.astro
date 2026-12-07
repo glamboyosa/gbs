@@ -1,5 +1,6 @@
 ---
 import { ShimmerName } from "@/components/text-shimmer";
+import OsaDoodle from "@/components/OsaDoodle.astro";
 
 const { current = "home" } = Astro.props;
 
@@ -14,9 +15,12 @@ const links = [
 ---
 
 <header class="site-header">
-  <a class="wordmark pressable" href="/" aria-label="Osa, home">
-    <ShimmerName client:load /><i>✦</i>
-  </a>
+  <div class="site-identity">
+    <a class="wordmark pressable" href="/" aria-label="Osa, home">
+      <ShimmerName client:load /><i>✦</i>
+    </a>
+    {current === "home" && <OsaDoodle />}
+  </div>
   <nav aria-label="Primary navigation">
     {links.map((link) => (
       <a
@@ -33,6 +37,10 @@ const links = [
   </nav>
   {current !== "clothing" && current !== "wishlist" && <button class="theme-toggle pressable" type="button" aria-label="Use dark theme" aria-pressed="false"><span aria-hidden="true">◐</span></button>}
 </header>
+
+<style>
+  .site-identity { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+</style>
 
 <script is:inline>
   try {

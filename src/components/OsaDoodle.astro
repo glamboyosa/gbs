@@ -1,4 +1,5 @@
-<span class="osa-doodle" aria-hidden="true">
+<span class="osa-doodle" aria-hidden="true" data-pose="idle">
+  <span class="doodle-traveler">
   <svg viewBox="0 0 72 72" width="54" height="54" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path class="perch" d="M12 45.5c10-.4 23-.2 37 .2" />
     <g class="little-osa">
@@ -30,46 +31,203 @@
         <path class="skin" d="M29 20c-4-4-6 1-3 4l3 1" />
         <path class="detail" d="m27 21 1 2m10-4 .3.1m.7 6-3 .2" />
       </g>
+      <g class="gesture gaming-prop">
+        <path class="controller" d="M30 36c-3-2-6 1-6 5-1 5 2 6 5 2h9c3 4 6 3 5-2-1-4-3-7-6-5Z" />
+        <path class="detail" d="M28 37v5m-2-2h4m9-2h.2m1.8 2h.2" />
+        <path class="skin thumb" d="m25 37 5-1c2 0 2 2 0 3l-4 1m15-3-5-1c-2 0-2 2 0 3l4 1" />
+      </g>
+      <g class="gesture writing-prop reading-prop">
+        <path class="paper" d="m28 34 9 1 9-2-1 13-9 2-9-3Z" />
+        <path class="detail" d="m37 35-1 13m-5-8 3 1m5-3 4-1m-4 4 3-1" />
+        <path class="skin" d="m25 34 1 8 4 1m12-6 3 1-1 6-3 1" />
+        <g class="pencil"><path class="skin" d="m28 35 8 3 3-1" /><path class="detail" d="m37 40 4-9" /></g>
+      </g>
+      <g class="gesture film-prop">
+        <path class="skin" d="m25 35 2-11 7-5 5-1 1 2-6 3 6-1 1 2-9 3-2 11Z" />
+        <path class="detail" d="m30 24 7-3" />
+      </g>
+      <g class="gesture wave-prop">
+        <g class="wave-hand"><path class="skin" d="m26 35-8-4-1-11-2-6 2-1 3 5v-8h2l1 8 2-5 2 1-3 8 1 11Z" /></g>
+      </g>
+      <g class="gesture music-prop">
+        <path class="headphones" d="M24 20v-5c0-10 16-12 18-1l1 6" />
+        <path class="headphones" d="m24 19 1 6m17-7 1 5" />
+        <path class="skin" d="m25 35-4-6 3-8 3 1-1 7 4 4" />
+      </g>
+      <g class="gesture training-prop">
+        <g class="lifting-hand"><path class="skin" d="m26 35 7 3 7-9-1-3-4 1-4 6-4-3" /><path class="detail" d="m32 23 14 6" /><path class="weight" d="m32 20-3 7m16-3-3 8" /></g>
+      </g>
     </g>
   </svg>
+  </span>
 </span>
 
+<script>
+  const doodle = document.querySelector<HTMLElement>(".osa-doodle");
+  const traveler = doodle?.querySelector<HTMLElement>(".doodle-traveler");
+  const shell = doodle?.closest<HTMLElement>(".home-split");
+
+  if (doodle && traveler && shell) {
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
+    const reactions = [
+      { selector: ".intro-more", pose: "about" },
+      { selector: ".updates-banner", pose: "banner" },
+      { selector: ".home-gaming", pose: "gaming" },
+      { selector: ".training-panel", pose: "training" },
+      { selector: ".listening-panel", pose: "music" },
+      { selector: ".carousel-panel", pose: "wave" },
+      { selector: ".making-panel", pose: "wave" },
+      { selector: ".writing-panel", pose: "writing" },
+      { selector: ".reading-panel", pose: "reading" },
+      { selector: ".activity-summary", pose: "film" },
+    ].flatMap(({ selector, pose }) => {
+      const element = shell.querySelector<HTMLElement>(selector);
+      return element ? [{ element, pose }] : [];
+    });
+    type Reaction = (typeof reactions)[number];
+    let hovered: Reaction | undefined;
+    let focused: Reaction | undefined;
+    let visible: Reaction | undefined;
+    let active: Reaction | undefined;
+    let hoverTimer: ReturnType<typeof setTimeout>;
+    let flight: Animation | undefined;
+    let scrollFrame = 0;
+    let keyboard = false;
+
+    // Measure from the stationary slot, so moving the drawing never moves its landing target.
+    const position = (hop: boolean) => {
+      const origin = doodle.getBoundingClientRect();
+      const mobile = innerWidth <= 900;
+      const target = active?.element.getBoundingClientRect();
+      let x = 0;
+      let y = 0;
+      if (target && active?.pose === "banner" && target.bottom > 78) {
+        const title = active.element.querySelector(".updates-banner-title")?.getBoundingClientRect();
+        x = (title?.left ?? target.left) - origin.left;
+        y = target.bottom - 34 - origin.top;
+      } else if (mobile && target && active?.pose !== "about") {
+        x = Math.min(innerWidth - 62, target.right - 54) - origin.left;
+        y = Math.max(12, Math.min(target.top - 10, innerHeight - 70)) - origin.top;
+      }
+      const from = getComputedStyle(traveler).transform;
+      const matrix = new DOMMatrix(from === "none" ? undefined : from);
+      flight?.cancel();
+      const to = `translate(${x}px, ${y}px)`;
+      traveler.style.transform = to;
+      if (hop && !reducedMotion.matches && (Math.abs(matrix.m41 - x) > 1 || Math.abs(matrix.m42 - y) > 1)) {
+        flight = traveler.animate([
+          { transform: from },
+          { transform: `translate(${(matrix.m41 + x) / 2}px, ${(matrix.m42 + y) / 2 - 24}px)`, offset: .5 },
+          { transform: to },
+        ], { duration: 440, easing: "cubic-bezier(.45, 0, .2, 1)" });
+      }
+    };
+    const react = (hop = true) => {
+      const next = keyboard ? focused ?? visible : hovered ?? visible ?? focused;
+      if (active !== next) {
+        active = next;
+        doodle.dataset.pose = next?.pose ?? "idle";
+        position(hop);
+      } else if (!hop) position(false);
+    };
+    reactions.forEach((reaction) => {
+      const { element } = reaction;
+      element.addEventListener("pointerenter", () => {
+        if (!finePointer.matches) return;
+        clearTimeout(hoverTimer);
+        hoverTimer = setTimeout(() => { hovered = reaction; react(); }, 120);
+      });
+      element.addEventListener("pointerleave", () => {
+        clearTimeout(hoverTimer);
+        hoverTimer = setTimeout(() => { hovered = undefined; react(); }, 120);
+      });
+      element.addEventListener("focusin", () => { focused = reaction; react(false); });
+      element.addEventListener("focusout", (event) => {
+        if (event.relatedTarget instanceof Node && element.contains(event.relatedTarget)) return;
+        focused = undefined;
+        react(false);
+      });
+    });
+    const updateViewport = () => {
+      scrollFrame = 0;
+      visible = undefined;
+      if (innerWidth <= 900 && doodle.getBoundingClientRect().bottom < 0) {
+        visible = reactions.filter(({ pose, element }) => {
+          const rect = element.getBoundingClientRect();
+          return pose !== "about" && pose !== "banner" && rect.top < innerHeight * .45 && rect.bottom > 90;
+        }).at(-1);
+      }
+      react(false);
+    };
+    const scheduleViewport = () => {
+      if (!scrollFrame) scrollFrame = requestAnimationFrame(updateViewport);
+    };
+    addEventListener("scroll", scheduleViewport, { passive: true });
+    addEventListener("resize", scheduleViewport);
+    addEventListener("keydown", () => { keyboard = true; react(false); });
+    const usePointer = () => {
+      if (!keyboard) return;
+      keyboard = false;
+      react();
+    };
+    addEventListener("pointermove", usePointer, { passive: true });
+    addEventListener("pointerdown", usePointer, { passive: true });
+    reducedMotion.addEventListener("change", () => { flight?.cancel(); position(false); });
+    updateViewport();
+  }
+</script>
+
 <style>
-  .osa-doodle { --doodle-outline: #30241f; display: block; width: 54px; height: 54px; flex-shrink: 0; pointer-events: none; user-select: none; }
+  .osa-doodle { --doodle-outline: #30241f; position: relative; display: block; width: 54px; height: 54px; flex-shrink: 0; pointer-events: none; user-select: none; z-index: 1; }
+  .doodle-traveler { position: absolute; inset: 0; }
   svg { display: block; overflow: visible; stroke: var(--doodle-outline); stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
   .skin { fill: #945d3d; }
   .hair { fill: #231c1a; }
   .shirt { fill: var(--purple); }
   .trousers { fill: #35333e; }
-  .shoe { fill: #eae5da; }
+  .shoe, .paper, .controller { fill: #eae5da; }
   .perch { stroke: var(--ink); opacity: .35; }
-  .seam { stroke: var(--doodle-outline); opacity: .5; }
+  .seam { opacity: .5; }
   .sole { stroke-width: 1; }
   .detail { stroke: #30241f; stroke-width: 1.2; }
-  .far-leg { transform-origin: 33px 44px; animation: foot-swing 2.4s ease-in-out 3; }
-  .near-leg { transform-origin: 29px 45px; animation: foot-swing 2.4s -.8s ease-in-out 3; }
-  .little-osa, .head { transition: transform 240ms ease-out; }
+  .headphones { stroke: var(--doodle-outline); stroke-width: 3; }
+  .weight { stroke: var(--ink); stroke-width: 4; }
+  .far-leg { transform-origin: 33px 44px; animation: foot-swing 5.6s ease-in-out infinite; }
+  .near-leg { transform-origin: 29px 45px; animation: foot-swing 5.6s -.28s ease-in-out infinite; }
   .head { transform-origin: 31px 27px; }
-  .resting-arm, .pointing-arm { transition: opacity 140ms ease-out; }
-  .pointing-arm { opacity: 0; transform-origin: 26px 35px; }
+  .resting-arm, .pointing-arm, .gesture { transition: opacity 140ms ease-out; }
+  .pointing-arm, .gesture { opacity: 0; }
+  .pointing-arm { transform-origin: 26px 35px; }
+  .osa-doodle:not([data-pose="idle"]):not([data-pose="banner"]) .resting-arm { opacity: 0; }
+  [data-pose="about"] .pointing-arm,
+  [data-pose="gaming"] .gaming-prop,
+  [data-pose="writing"] .writing-prop,
+  [data-pose="reading"] .reading-prop,
+  [data-pose="film"] .film-prop,
+  [data-pose="wave"] .wave-prop,
+  [data-pose="music"] .music-prop,
+  [data-pose="training"] .training-prop { opacity: 1; }
+  [data-pose="reading"] .pencil { display: none; }
+  [data-pose="gaming"] .thumb { animation: button-tap .4s ease-in-out 8; }
+  [data-pose="writing"] .pencil { transform-origin: 28px 35px; animation: scribble .45s ease-in-out 6; }
+  [data-pose="film"] .film-prop { transform-origin: 26px 35px; animation: peek 1.4s ease-in-out 2; }
+  [data-pose="wave"] .wave-hand { transform-origin: 23px 31px; animation: wave .5s ease-in-out 5; }
+  [data-pose="music"] .head { animation: nod .8s ease-in-out 4; }
+  [data-pose="training"] .lifting-hand { transform-origin: 26px 35px; animation: curl .8s ease-in-out 4; }
   :global([data-theme="dark"]) .osa-doodle { --doodle-outline: #cdb5a3; }
-  :global([data-theme="dark"]) .seam { opacity: .35; }
   /* The character takes over the homepage's existing About cue. */
   :global(.home-split .nav-link[href="/about"]::before) { display: none; }
-  :global(.home-split:has(.intro-more:focus-visible)) .resting-arm { opacity: 0; }
-  :global(.home-split:has(.intro-more:focus-visible)) .pointing-arm { opacity: 1; }
-  @media (hover: hover) and (pointer: fine) {
-    :global(.home-split:has(.intro-more:hover)) .resting-arm { opacity: 0; }
-    :global(.home-split:has(.intro-more:hover)) .pointing-arm { opacity: 1; }
-    :global(.home-split:has(.intro-more:hover)) .little-osa { transform: translateY(-2px); }
-    :global(.home-split:has(.intro-more:hover)) .head { transform: rotate(-8deg); }
-  }
-  @keyframes foot-swing { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-12deg); } }
-  @media (max-width: 430px) {
-    .pointing-arm { transform: rotate(150deg); }
-  }
+  :global(.home-split .updates-banner-title) { padding-inline-start: 56px; }
+  @keyframes foot-swing { 0%, 12%, 24%, 36%, 100% { transform: rotate(0); } 6%, 18%, 30% { transform: rotate(-18deg); } }
+  @keyframes button-tap { 50% { transform: translateY(.8px); } }
+  @keyframes scribble { 50% { transform: rotate(-12deg); } }
+  @keyframes peek { 50% { transform: rotate(-13deg); } }
+  @keyframes wave { 50% { transform: rotate(24deg); } }
+  @keyframes nod { 50% { transform: rotate(7deg); } }
+  @keyframes curl { 50% { transform: rotate(-22deg); } }
+  @media (max-width: 430px) { .pointing-arm { transform: rotate(150deg); } }
   @media (prefers-reduced-motion: reduce) {
-    .far-leg, .near-leg { animation: none; }
-    .little-osa, .head, .resting-arm, .pointing-arm { transition: none; }
+    .osa-doodle[data-pose] * { animation: none; transition: none; }
   }
 </style>

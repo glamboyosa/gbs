@@ -1,6 +1,6 @@
 ---
 import { getStravaSummary } from "@/server/strava";
-import { averageTitanSteps, readTitanSummary } from "@/server/titan";
+import { averageTitanSteps, readTitanSummary, readTitanWrapped } from "@/server/titan";
 import { formatMovingTime } from "@/utils/strava";
 
 let summary = null;
@@ -23,6 +23,13 @@ const dateLabel = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateSt
 const todayParts = new Intl.DateTimeFormat("en-CA", { timeZone: titan?.timeZone ?? "UTC", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
 const part = (type: string) => todayParts.find((item) => item.type === type)?.value;
 const today = new Date(`${part("year")}-${part("month")}-${part("day")}T12:00:00Z`);
+let wrappedYear = null;
+try {
+  const year = String(today.getUTCFullYear());
+  wrappedYear = (await readTitanWrapped(year)) ? year : null;
+} catch (error) {
+  console.error("Failed to load Titan Wrapped", error);
+}
 const steps = titan ? averageTitanSteps(titan.days, today.toISOString().slice(0, 10)) : null;
 const days = Array.from({ length: 7 }, (_, index) => {
   const date = new Date(today);
@@ -34,7 +41,10 @@ const days = Array.from({ length: 7 }, (_, index) => {
 ---
 
 <section class="panel role-panel training-panel stagger-item" aria-label="Training">
-  <div class="panel-label"><span>TRAINING</span><a href="/titan">TITAN ↗</a></div>
+  <div class="panel-label">
+    <span>TRAINING</span>
+    <span class="training-links">{wrappedYear && <a href={`/titan/wrapped/${wrappedYear}`}>{wrappedYear} WRAPPED</a>}<a href="/titan">TITAN ↗</a></span>
+  </div>
   {session ? (
     <div class="training-session">
       <p class="eyebrow">LAST LIFT · <time datetime={session.date}>{dateLabel(session.date)}</time></p>

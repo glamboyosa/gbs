@@ -18,6 +18,34 @@ export type TitanSummary = {
   days: { date: string; strength: boolean; run: boolean; walk: boolean; steps: number | null }[];
 };
 
+/**
+ * A training year in review, computed by Titan. `days` has one digit per day from 1 January to
+ * `through`: bit 1 is a strength session, 2 a run and 4 a walk.
+ */
+export type TitanWrapped = {
+  version: 1;
+  generatedAt: string;
+  year: string;
+  through: string;
+  activeDays: number;
+  days: string;
+  strength: {
+    days: number;
+    minutes: number;
+    weeks: number;
+    weeksAtThree: number;
+    bestMonth: { month: number; days: number } | null;
+    favouriteWeekday: number | null;
+  };
+  lifting: { sets: number; volumeKg: number; since: string } | null;
+  /** The heaviest weight logged per exercise this year, heaviest first. `perHand` means the weight of one dumbbell or handle. */
+  lifts: { exercise: string; kg: number; reps: number; perHand: boolean }[];
+  runs: { count: number; km: number; minutes: number; longestKm: number; minutesByType: { long: number; speed: number; easy: number; untyped: number } };
+  walks: { count: number; minutes: number; km: number };
+  steps: { total: number; days: number; best: { date: string; steps: number } | null };
+  visits: { count: number; byYear: { year: string; visits: number }[] };
+};
+
 type Cell = string | number | null;
 
 /**
@@ -47,6 +75,17 @@ const isCount = (value: unknown): value is number => Number.isInteger(value) && 
 
 const isShortText = (value: unknown, max: number): value is string =>
   typeof value === "string" && value.length > 0 && value.length <= max;
+
+const isAmount = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value) && value >= 0;
+
+const isYear = (value: unknown): value is string => typeof value === "string" && /^\d{4}$/.test(value);
+
+/** A YYYY-MM-DD string naming a real day, so 2026-02-30 fails. */
+const isCalendarDate = (value: unknown): value is string => {
+  if (typeof value !== "string" || !localDate.test(value)) return false;
+  const time = Date.parse(`${value}T00:00:00Z`);
+  return !Number.isNaN(time) && new Date(time).toISOString().startsWith(value);
+};
 
 export const configuredStore = (): Store | null => {
   const url = import.meta.env?.UPSTASH_REDIS_REST_URL;
@@ -115,6 +154,86 @@ export const parseTitanBackup = (body: unknown, bytes: number): TitanBackup | nu
   return body as TitanBackup;
 };
 
+type Check<T> = (value: unknown) => value is T;
+
+/** Whether a value is a record whose listed fields each pass their check. Other fields are ignored. */
+const hasShape = <T,>(value: unknown, checks: { [Key in keyof T]: Check<T[Key]> }): value is T =>
+  isRecord(value) && Object.entries(checks).every(([key, check]) => (check as Check<unknown>)(value[key]));
+
+const nullable = <T,>(check: Check<T>): Check<T | null> => (value): value is T | null => value === null || check(value);
+
+const between = (min: number, max: number): Check<number> => (value): value is number => isCount(value) && value >= min && value <= max;
+
+const isBestMonth = (value: unknown): value is { month: number; days: number } => hasShape(value, { month: between(1, 12), days: isCount });
+const isBestDay = (value: unknown): value is { date: string; steps: number } => hasShape(value, { date: isCalendarDate, steps: isCount });
+const isRunTypes = (value: unknown): value is TitanWrapped["runs"]["minutesByType"] => hasShape(value, { long: isAmount, speed: isAmount, easy: isAmount, untyped: isAmount });
+const isLift = (value: unknown): value is TitanWrapped["lifts"][number] =>
+  hasShape(value, {
+    exercise: (field): field is string => isShortText(field, 80),
+    kg: (field): field is number => isAmount(field) && field > 0,
+    reps: (field): field is number => isCount(field) && field > 0,
+    perHand: (field): field is boolean => typeof field === "boolean",
+  });
+const isLifts = (value: unknown): value is TitanWrapped["lifts"] => Array.isArray(value) && value.length <= 6 && value.every(isLift);
+// A century of gym history is plenty, and the cap keeps the stored value small.
+// Years run oldest first with no repeats, which the gym chart relies on.
+const isVisitYears = (value: unknown): value is { year: string; visits: number }[] =>
+  Array.isArray(value) && value.length <= 100 &&
+  value.every((entry, index) => hasShape<{ year: string; visits: number }>(entry, { year: isYear, visits: isCount }) && (index === 0 || entry.year > value[index - 1].year));
+
+/**
+ * Checks a Wrapped from Titan against the contract and rebuilds it, so nothing extra reaches Redis.
+ *
+ * @param {unknown} body - The parsed request body.
+ * @returns {TitanWrapped | null} The Wrapped, or null when any field is missing or malformed.
+ */
+export const parseTitanWrapped = (body: unknown): TitanWrapped | null => {
+  if (!isRecord(body) || body.version !== 1) return null;
+  const { generatedAt, year, through, activeDays, days, strength, lifting, lifts, runs, walks, steps, visits } = body;
+  if (typeof generatedAt !== "string" || !isoTime.test(generatedAt)) return null;
+  if (!isYear(year) || !isCalendarDate(through) || !through.startsWith(`${year}-`) || !isCount(activeDays)) return null;
+  const dayCount = (Date.parse(`${through}T00:00:00Z`) - Date.parse(`${year}-01-01T00:00:00Z`)) / 86_400_000 + 1;
+  if (typeof days !== "string" || days.length !== dayCount || !/^[0-7]*$/.test(days)) return null;
+  if (!hasShape<TitanWrapped["strength"]>(strength, { days: isCount, minutes: isAmount, weeks: isCount, weeksAtThree: isCount, bestMonth: nullable(isBestMonth), favouriteWeekday: nullable(between(1, 7)) })) return null;
+  if (lifting !== null && !hasShape<NonNullable<TitanWrapped["lifting"]>>(lifting, { sets: isCount, volumeKg: isAmount, since: isCalendarDate })) return null;
+  if (!isLifts(lifts)) return null;
+  if (!hasShape<TitanWrapped["runs"]>(runs, { count: isCount, km: isAmount, minutes: isAmount, longestKm: isAmount, minutesByType: isRunTypes })) return null;
+  if (!hasShape<TitanWrapped["walks"]>(walks, { count: isCount, minutes: isAmount, km: isAmount })) return null;
+  if (!hasShape<TitanWrapped["steps"]>(steps, { total: isCount, days: isCount, best: nullable(isBestDay) })) return null;
+  if (!hasShape<TitanWrapped["visits"]>(visits, { count: isCount, byYear: isVisitYears })) return null;
+
+  const { bestMonth, favouriteWeekday } = strength;
+  const { minutesByType: byType } = runs;
+  return {
+    version: 1,
+    generatedAt,
+    year,
+    through,
+    activeDays,
+    days,
+    strength: {
+      days: strength.days,
+      minutes: strength.minutes,
+      weeks: strength.weeks,
+      weeksAtThree: strength.weeksAtThree,
+      bestMonth: bestMonth && { month: bestMonth.month, days: bestMonth.days },
+      favouriteWeekday,
+    },
+    lifting: lifting && { sets: lifting.sets, volumeKg: lifting.volumeKg, since: lifting.since },
+    lifts: lifts.map((lift) => ({ exercise: lift.exercise, kg: lift.kg, reps: lift.reps, perHand: lift.perHand })),
+    runs: {
+      count: runs.count,
+      km: runs.km,
+      minutes: runs.minutes,
+      longestKm: runs.longestKm,
+      minutesByType: { long: byType.long, speed: byType.speed, easy: byType.easy, untyped: byType.untyped },
+    },
+    walks: { count: walks.count, minutes: walks.minutes, km: walks.km },
+    steps: { total: steps.total, days: steps.days, best: steps.best && { date: steps.best.date, steps: steps.best.steps } },
+    visits: { count: visits.count, byYear: visits.byYear.map((entry) => ({ year: entry.year, visits: entry.visits })) },
+  };
+};
+
 // Two phones can publish at once. Both scripts run inside Redis, so a slower, older upload never
 // replaces a newer one.
 const newerSummaryScript = `
@@ -141,6 +260,34 @@ export const saveTitanSummary = async (summary: TitanSummary, store: Store | nul
   if (!store) return "unconfigured";
   const saved = await store.eval(newerSummaryScript, [summaryKey], [summary.generatedAt, JSON.stringify(summary)]);
   return saved === 1 ? "saved" : "older";
+};
+
+const wrappedKey = (year: string) => `titan_wrapped_v1:${year}`;
+
+/**
+ * Stores a Wrapped under its year unless Redis already holds a newer one, so past years stay.
+ *
+ * @param {TitanWrapped} wrapped - A Wrapped from parseTitanWrapped.
+ * @param {Store | null} store - Redis, or null when it is not configured.
+ * @returns {Promise<"saved" | "older" | "unconfigured">} Whether the Wrapped replaced the stored one.
+ */
+export const saveTitanWrapped = async (wrapped: TitanWrapped, store: Store | null = configuredStore()) => {
+  if (!store) return "unconfigured";
+  const saved = await store.eval(newerSummaryScript, [wrappedKey(wrapped.year)], [wrapped.generatedAt, JSON.stringify(wrapped)]);
+  return saved === 1 ? "saved" : "older";
+};
+
+/**
+ * Reads one year's Wrapped.
+ *
+ * @param {string} year - A four-digit year from the URL.
+ * @param {Store | null} store - Redis, or null when it is not configured.
+ * @returns {Promise<TitanWrapped | null>} Null when the year is malformed, missing or unreadable.
+ */
+export const readTitanWrapped = async (year: string, store: Store | null = configuredStore()): Promise<TitanWrapped | null> => {
+  if (!store || !isYear(year)) return null;
+  const [wrapped] = await store.mget<[unknown]>(wrappedKey(year));
+  return parseTitanWrapped(wrapped);
 };
 
 /**

@@ -83,6 +83,7 @@ p, li { text-wrap: pretty; }
 .role-panel { grid-column: span 5; display: flex; flex-direction: column; justify-content: space-between; min-height: 420px; padding: 26px; background: var(--purple-soft); }
 .training-panel { gap: 22px; background: var(--card); }
 .training-panel .panel-label a { min-height: 44px; display: inline-flex; align-items: center; }
+.training-links { display: flex; gap: 20px; }
 .training-session .eyebrow { color: var(--muted); font-size: 10px; }
 .training-session h2 { margin: 10px 0 14px; font-size: clamp(24px, 3vw, 36px); line-height: 1.1; letter-spacing: -0.045em; overflow-wrap: anywhere; }
 .training-volume { display: flex; flex-wrap: wrap; align-items: baseline; gap: 16px; margin: 0; font-variant-numeric: tabular-nums; }

@@ -1,7 +1,19 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { averageTitanSteps, parseTitanBackup, parseTitanSummary, readTitanSummary, saveTitanBackup, saveTitanSummary, type TitanSummary } from "./titan.ts";
+import {
+  averageTitanSteps,
+  parseTitanBackup,
+  parseTitanSummary,
+  parseTitanWrapped,
+  readTitanSummary,
+  readTitanWrapped,
+  saveTitanBackup,
+  saveTitanSummary,
+  saveTitanWrapped,
+  type TitanSummary,
+  type TitanWrapped,
+} from "./titan.ts";
 
 const summary = (overrides: Partial<TitanSummary> = {}): TitanSummary => ({
   version: 1,
@@ -133,4 +145,109 @@ test("averages only recorded steps from the seven complete days, including recor
   assert.equal(averageTitanSteps([], "2026-12-01"), null);
   assert.equal(averageTitanSteps([day("2026-11-30", null)], "2026-12-01"), null);
   assert.deepEqual(averageTitanSteps([day("2026-12-31", 8000)], "2027-01-01"), { average: 8000, days: 1 });
+});
+
+// 1 January to 31 March 2025 is 90 days.
+const wrapped = (overrides: Partial<TitanWrapped> = {}): TitanWrapped => ({
+  version: 1,
+  generatedAt: "2025-04-01T07:00:00.000Z",
+  year: "2025",
+  through: "2025-03-31",
+  activeDays: 3,
+  days: `13${"0".repeat(87)}4`,
+  strength: { days: 2, minutes: 95.5, weeks: 12, weeksAtThree: 0, bestMonth: { month: 1, days: 2 }, favouriteWeekday: 3 },
+  lifting: { sets: 9, volumeKg: 1520.5, since: "2025-01-01" },
+  lifts: [
+    { exercise: "Test Press 1", kg: 42.5, reps: 6, perHand: false },
+    { exercise: "Test Curl 2", kg: 14, reps: 11, perHand: true },
+  ],
+  runs: { count: 1, km: 4.2, minutes: 26, longestKm: 4.2, minutesByType: { long: 0, speed: 0, easy: 26, untyped: 0 } },
+  walks: { count: 1, minutes: 31, km: 2.4 },
+  steps: { total: 512_000, days: 80, best: { date: "2025-02-14", steps: 15_010 } },
+  visits: { count: 2, byYear: [{ year: "2024", visits: 41 }, { year: "2025", visits: 2 }] },
+  ...overrides,
+});
+
+test("accepts a well-formed Wrapped and drops unknown fields", () => {
+  const body = { ...wrapped(), extra: true, lifts: [{ ...wrapped().lifts[0], rir: 2 }, wrapped().lifts[1]], runs: { ...wrapped().runs, route: [1, 2], minutesByType: { ...wrapped().runs.minutesByType, tempo: 4 } } };
+  assert.deepEqual(parseTitanWrapped(body), wrapped());
+});
+
+test("accepts a Wrapped with nothing lifted, no best month and no step data", () => {
+  const sparse = wrapped({
+    lifting: null,
+    lifts: [],
+    strength: { ...wrapped().strength, bestMonth: null, favouriteWeekday: null },
+    steps: { total: 0, days: 0, best: null },
+  });
+  assert.deepEqual(parseTitanWrapped(sparse), sparse);
+});
+
+test("accepts a full leap year", () => {
+  const leap = wrapped({ year: "2024", through: "2024-12-31", days: "0".repeat(366), lifting: null });
+  assert.deepEqual(parseTitanWrapped(leap), leap);
+});
+
+test("rejects a Wrapped that breaks the contract", () => {
+  const strength = wrapped().strength;
+  const cases: unknown[] = [
+    null,
+    { ...wrapped(), version: 2 },
+    { ...wrapped(), generatedAt: "today" },
+    { ...wrapped(), year: 2025 },
+    { ...wrapped(), through: "2024-12-31" },
+    { ...wrapped(), through: "2025-02-30" },
+    { ...wrapped(), days: "0".repeat(89) },
+    { ...wrapped(), days: `8${"0".repeat(89)}` },
+    { ...wrapped(), activeDays: 2.5 },
+    { ...wrapped(), strength: { ...strength, minutes: -1 } },
+    { ...wrapped(), strength: { ...strength, minutes: Number.POSITIVE_INFINITY } },
+    { ...wrapped(), strength: { ...strength, bestMonth: { month: 13, days: 1 } } },
+    { ...wrapped(), strength: { ...strength, favouriteWeekday: 0 } },
+    { ...wrapped(), lifting: { sets: 9, volumeKg: 100 } },
+    { ...wrapped(), lifts: undefined },
+    { ...wrapped(), lifts: Array.from({ length: 7 }, () => wrapped().lifts[0]) },
+    { ...wrapped(), lifts: [{ ...wrapped().lifts[0], exercise: "" }] },
+    { ...wrapped(), lifts: [{ ...wrapped().lifts[0], exercise: "x".repeat(81) }] },
+    { ...wrapped(), lifts: [{ ...wrapped().lifts[0], kg: 0 }] },
+    { ...wrapped(), lifts: [{ ...wrapped().lifts[0], reps: 0 }] },
+    { ...wrapped(), lifts: [{ ...wrapped().lifts[0], reps: 2.5 }] },
+    { ...wrapped(), lifts: [{ ...wrapped().lifts[0], perHand: "yes" }] },
+    { ...wrapped(), runs: { ...wrapped().runs, minutesByType: { long: 0, speed: 0, easy: 26 } } },
+    { ...wrapped(), walks: { count: "1", minutes: 31, km: 2.4 } },
+    { ...wrapped(), steps: { total: 10, days: 1, best: { date: "Feb 14", steps: 10 } } },
+    { ...wrapped(), visits: { count: 2, byYear: [{ year: "24", visits: 41 }] } },
+    { ...wrapped(), visits: { count: 2, byYear: {} } },
+    { ...wrapped(), visits: { count: 2, byYear: [{ year: "2025", visits: 2 }, { year: "2024", visits: 41 }] } },
+    { ...wrapped(), visits: { count: 2, byYear: [{ year: "2025", visits: 2 }, { year: "2025", visits: 2 }] } },
+  ];
+  for (const body of cases) assert.equal(parseTitanWrapped(body), null, JSON.stringify(body)?.slice(0, 80));
+});
+
+test("stores each year under its own key and keeps the newer upload", async () => {
+  const store = fakeStore();
+  assert.equal(await saveTitanWrapped(wrapped(), store as never), "saved");
+  assert.equal(await saveTitanWrapped(wrapped({ generatedAt: "2025-03-31T07:00:00.000Z", activeDays: 1 }), store as never), "older");
+  assert.equal(await saveTitanWrapped(wrapped({ year: "2024", through: "2024-01-01", days: "1" }), store as never), "saved");
+  assert.equal(JSON.parse(store.values.get("titan_wrapped_v1:2025")!).activeDays, 3);
+  assert.equal(JSON.parse(store.values.get("titan_wrapped_v1:2024")!).days, "1");
+  assert.equal(await saveTitanWrapped(wrapped(), null), "unconfigured");
+});
+
+test("reads one year's Wrapped and ignores malformed years or data", async () => {
+  const keys: string[][] = [];
+  let value: unknown = wrapped();
+  const store = {
+    mget: async (...requested: string[]) => {
+      keys.push(requested);
+      return [value];
+    },
+  };
+  assert.deepEqual(await readTitanWrapped("2025", store as never), wrapped());
+  assert.deepEqual(keys, [["titan_wrapped_v1:2025"]]);
+  assert.equal(await readTitanWrapped("../2025", store as never), null);
+  assert.equal(keys.length, 1);
+  value = { version: 1 };
+  assert.equal(await readTitanWrapped("2025", store as never), null);
+  assert.equal(await readTitanWrapped("2025", null), null);
 });

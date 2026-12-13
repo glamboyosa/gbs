@@ -88,7 +88,6 @@
     const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
     const reactions = [
       { selector: ".intro-more", pose: "about" },
-      { selector: ".updates-banner", pose: "banner" },
       { selector: ".home-gaming", pose: "gaming" },
       { selector: ".training-panel", pose: "training" },
       { selector: ".listening-panel", pose: "music" },
@@ -122,11 +121,7 @@
       const target = active?.element.getBoundingClientRect();
       let x = 0;
       let y = 0;
-      if (target && active?.pose === "banner" && target.bottom > 78) {
-        const title = active.element.querySelector(".updates-banner-title")?.getBoundingClientRect();
-        x = (title?.left ?? target.left) - origin.left;
-        y = target.bottom - 34 - origin.top;
-      } else if (mobile && target && active?.pose !== "about") {
+      if (mobile && target && active?.pose !== "about") {
         x = Math.min(innerWidth - 62, target.right - 54) - origin.left;
         y = Math.max(12, Math.min(target.top - 10, innerHeight - 70)) - origin.top;
       }
@@ -219,7 +214,7 @@
       if (innerWidth <= 900 && doodle.getBoundingClientRect().bottom < 0) {
         visible = reactions.filter(({ pose, element }) => {
           const rect = element.getBoundingClientRect();
-          return pose !== "about" && pose !== "banner" && rect.top < innerHeight * .45 && rect.bottom > 90;
+          return pose !== "about" && rect.top < innerHeight * .45 && rect.bottom > 90;
         }).at(-1);
       }
       react(false);
@@ -275,7 +270,7 @@
   .resting-arm, .pointing-arm, .gesture { transition: opacity 140ms ease-out; }
   .pointing-arm, .gesture { opacity: 0; }
   .pointing-arm { transform-origin: 26px 35px; }
-  .osa-doodle:not([data-pose="idle"]):not([data-pose="banner"]) .resting-arm { opacity: 0; }
+  .osa-doodle:not([data-pose="idle"]) .resting-arm { opacity: 0; }
   [data-pose="about"] .pointing-arm,
   [data-pose="gaming"] .gaming-prop,
   [data-pose="writing"] .writing-prop,
@@ -303,7 +298,6 @@
   :global([data-theme="dark"]) .osa-doodle { --doodle-outline: #cdb5a3; }
   /* The character takes over the homepage's existing About cue. */
   :global(.home-split .nav-link[href="/about"]::before) { display: none; }
-  :global(.home-split .updates-banner-title) { padding-inline-start: 56px; }
   @keyframes foot-swing { 0%, 12%, 24%, 36%, 100% { transform: rotate(0); } 6%, 18%, 30% { transform: rotate(-18deg); } }
   @keyframes button-tap { 50% { transform: translateY(.8px); } }
   @keyframes scribble { 50% { transform: rotate(-12deg); } }

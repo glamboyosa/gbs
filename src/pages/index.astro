@@ -45,9 +45,9 @@ const appleMusic = await appleMusicRequest;
 
     {bannerUpdate && (
       <a class="updates-banner pressable" href="/updates">
-        <span class="updates-banner-label">LATEST · {bannerUpdate.project} {bannerUpdate.reference}</span>
-        <span class="updates-banner-title">{bannerUpdate.title}</span>
-        <span class="updates-banner-link">All updates <span aria-hidden="true">↗</span></span>
+        <span class="updates-banner-label"><span class="live-dot" aria-hidden="true"></span>{bannerUpdate.project}</span>
+        <span class="updates-banner-title" title={bannerUpdate.title}>{bannerUpdate.title}</span>
+        <span class="updates-banner-link">All updates <span class="updates-banner-arrow" aria-hidden="true">→</span></span>
       </a>
     )}
 

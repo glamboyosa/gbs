@@ -395,6 +395,7 @@
         <li>Replaced a single JSON blob per dataset with relational records for individual dashboard views, enabling independent queries and updates while migrating existing data transactionally.</li>
         <li>Built interactive geospatial dashboards with Vue/Nuxt, Mapbox GL, and PostGIS, optimizing projected database queries, GeoJSON payloads, point and polygon-centroid clustering, and on-demand record loading to keep large maps responsive.</li>
         <li>Drove infrastructure migration from hosted PostgreSQL to on-VM services, enabling conservation partners to self-host and manage their own deployments.</li>
+        <li>Designed and built an automated security patching pipeline across several repositories to keep up with the constant stream of new vulnerabilities as LLMs speed up their discovery. Standardized Docker rebuilds on GitHub Actions and CircleCI with cache-bypassing builds, automated OS and dependency upgrades, and Syft SBOM generation with Grype scanning, so fixes ship quickly and can be verified without application code changes.</li>
       </ul>
     </div>
 
@@ -515,7 +516,7 @@
     <div class="skills-row"><span class="skill-label">Frontend</span><span class="skill-items">React, Next.js, Nuxt 3 / Vue, Server Components, SSE</span></div>
     <div class="skills-row"><span class="skill-label">Backend</span><span class="skill-items">Phoenix / LiveView, FastAPI, Echo (Go), Nitro, REST & WebSockets</span></div>
     <div class="skills-row"><span class="skill-label">Data</span><span class="skill-items">PostgreSQL, PostGIS, Drizzle ORM, PGVector, Google Earth Engine</span></div>
-    <div class="skills-row"><span class="skill-label">Infra</span><span class="skill-items">Docker, CapRover, AWS (EC2, S3, Textract), GCP, Auth0, Stripe</span></div>
+    <div class="skills-row"><span class="skill-label">Infra</span><span class="skill-items">Docker, GitHub Actions, CircleCI, CapRover, AWS (EC2, S3, Textract), GCP, Auth0, Stripe</span></div>
     <div class="skills-row"><span class="skill-label">AI / LLM</span><span class="skill-items">Anthropic, OpenAI, Gemini, LangChain, Llama Index, MultiRAG</span></div>
   </section>
 
